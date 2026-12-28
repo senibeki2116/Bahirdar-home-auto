@@ -13,6 +13,8 @@ import {
   Car,
   ShieldCheck,
   CalendarDays,
+  Check,
+  ChevronRight,
 } from "lucide-react";
 
 import { listings } from "../data/listings";
@@ -22,18 +24,21 @@ export default function ListingDetails() {
 
   const [savedIds, setSavedIds] = useState<number[]>([]);
   const [copiedId, setCopiedId] = useState<string | undefined>();
+  const [imageError, setImageError] = useState(false);
 
   const listing = listings.find((item) => String(item.id) === id);
+
   const saved = listing ? savedIds.includes(listing.id) : false;
 
   const handleShare = async () => {
     try {
       await navigator.clipboard.writeText(window.location.href);
+
       setCopiedId(id);
-      window.setTimeout(
-        () => setCopiedId((current) => (current === id ? undefined : current)),
-        2000,
-      );
+
+      window.setTimeout(() => {
+        setCopiedId((current) => (current === id ? undefined : current));
+      }, 2000);
     } catch {
       window.alert(window.location.href);
     }
@@ -41,10 +46,14 @@ export default function ListingDetails() {
 
   if (!listing) {
     return (
-      <main className="min-h-screen bg-[#F8F7F3] flex items-center justify-center px-6">
+      <main className="flex min-h-screen items-center justify-center bg-[#F8F7F3] px-6">
         <div className="text-center">
-          <h1 className="text-4xl font-bold text-[#102E35]">
-            Listing not found
+          <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#1D5C63]/10">
+            <Home size={34} className="text-[#1D5C63]" />
+          </div>
+
+          <h1 className="text-4xl font-semibold text-[#102E35]">
+            Listing not found.
           </h1>
 
           <p className="mt-4 text-gray-500">
@@ -53,8 +62,9 @@ export default function ListingDetails() {
 
           <Link
             to="/"
-            className="inline-block mt-6 bg-[#102E35] text-white px-6 py-3 rounded-xl"
+            className="mt-8 inline-flex items-center gap-2 rounded-xl bg-[#102E35] px-7 py-4 text-white transition hover:bg-[#1D5C63]"
           >
+            <ArrowLeft size={18} />
             Back to Home
           </Link>
         </div>
@@ -62,280 +72,457 @@ export default function ListingDetails() {
     );
   }
 
+  const isHouse = listing.category === "House";
+
+  const Icon = isHouse ? Home : Car;
+
   const relatedListings = listings
     .filter(
       (item) => item.category === listing.category && item.id !== listing.id,
     )
     .slice(0, 3);
 
-  const Icon = listing.category === "House" ? Home : Car;
+  const overview = [
+    {
+      icon: Icon,
+      label: "Category",
+      value: listing.category,
+    },
+    {
+      icon: CalendarDays,
+      label: "Availability",
+      value: `For ${listing.type}`,
+    },
+    {
+      icon: MapPin,
+      label: "Location",
+      value: listing.location,
+    },
+  ];
 
   return (
     <main className="min-h-screen bg-[#F8F7F3] text-[#102E35]">
-      {/* NAVBAR */}
-      <nav className="bg-[#102E35] text-white">
-        <div className="max-w-7xl mx-auto px-6 h-20 flex items-center justify-between">
+      {/* PREMIUM NAVBAR */}
+
+      <nav className="border-b border-white/10 bg-[#102E35] text-white">
+        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
           <Link to="/" className="text-3xl font-bold tracking-tight">
             TANA<span className="text-[#D6BA78]">.</span>
           </Link>
 
-          <Link
-            to="/"
-            className="flex items-center gap-2 text-sm hover:text-[#D6BA78] transition"
-          >
-            <ArrowLeft size={18} />
-            Back to Home
-          </Link>
+          <div className="flex items-center gap-5">
+            <Link
+              to="/"
+              className="hidden text-sm text-white/70 transition hover:text-white md:block"
+            >
+              Discover
+            </Link>
+
+            <Link
+              to="/"
+              className="flex items-center gap-2 rounded-full border border-white/20 px-4 py-2.5 text-sm transition hover:border-[#D6BA78] hover:text-[#D6BA78]"
+            >
+              <ArrowLeft size={16} />
+              Back to Home
+            </Link>
+          </div>
         </div>
       </nav>
 
-      <div className="max-w-7xl mx-auto px-6 py-10">
-        {/* BACK BUTTON */}
-        <Link
-          to="/"
-          className="inline-flex items-center gap-2 text-gray-500 hover:text-[#1D5C63] mb-7 transition"
-        >
-          <ArrowLeft size={18} />
-          Back to listings
-        </Link>
+      <div className="mx-auto max-w-7xl px-6 pb-10 pt-8 lg:px-8">
+        {/* BREADCRUMB */}
 
-        {/* TITLE */}
+        <div className="mb-10 flex flex-wrap items-center gap-2 text-xs text-gray-400 md:text-sm">
+          <Link to="/" className="transition hover:text-[#1D5C63]">
+            Home
+          </Link>
+
+          <ChevronRight size={14} />
+
+          <Link to="/#listings" className="transition hover:text-[#1D5C63]">
+            {isHouse ? "Properties" : "Vehicles"}
+          </Link>
+
+          <ChevronRight size={14} />
+
+          <span className="font-medium text-[#102E35]">{listing.title}</span>
+        </div>
+
+        {/* TITLE SECTION */}
+
         <motion.div
-          initial={{ opacity: 0, y: 20 }}
+          initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
-          className="flex flex-col md:flex-row md:items-end justify-between gap-5 mb-8"
+          transition={{ duration: 0.5 }}
+          className="mb-8 flex flex-col justify-between gap-7 md:flex-row md:items-end"
         >
           <div>
-            <div className="flex flex-wrap gap-3 mb-4">
-              <span className="bg-[#1D5C63]/10 text-[#1D5C63] px-4 py-2 rounded-full text-sm font-semibold">
+            <div className="mb-5 flex items-center gap-3">
+              <span className="h-px w-8 bg-[#D6BA78]" />
+
+              <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A58A50]">
+                Discover Bahir Dar
+              </span>
+            </div>
+
+            <div className="mb-5 flex flex-wrap gap-2">
+              <span className="rounded-full bg-[#102E35] px-4 py-2 text-xs font-semibold text-white">
                 {listing.category}
               </span>
 
-              <span className="bg-[#D6BA78]/30 px-4 py-2 rounded-full text-sm font-semibold">
+              <span className="rounded-full bg-[#D6BA78]/30 px-4 py-2 text-xs font-semibold text-[#102E35]">
                 For {listing.type}
               </span>
             </div>
 
-            <h1 className="text-3xl md:text-5xl font-bold">{listing.title}</h1>
+            <h1 className="max-w-4xl font-serif text-4xl leading-tight text-[#102E35] md:text-6xl lg:text-7xl">
+              {listing.title}
+              <span className="text-[#D6BA78]">.</span>
+            </h1>
 
-            <p className="flex items-center gap-2 mt-4 text-gray-500">
-              <MapPin size={19} />
-              {listing.location}
+            <p className="mt-5 flex items-center gap-2 text-sm text-gray-500 md:text-base">
+              <MapPin size={19} className="text-[#A58A50]" />
+              {listing.location}, Ethiopia
             </p>
           </div>
 
-          <div className="flex gap-3">
+          {/* ACTION BUTTONS */}
+
+          <div className="flex shrink-0 gap-3">
             <button
+              type="button"
               onClick={() =>
                 setSavedIds((current) =>
-                  saved
+                  current.includes(listing.id)
                     ? current.filter((savedId) => savedId !== listing.id)
                     : [...current, listing.id],
                 )
               }
-              className="bg-white border border-gray-200 p-3 rounded-xl hover:border-[#D6BA78] transition"
               aria-label={saved ? "Remove from favorites" : "Save listing"}
               aria-pressed={saved}
+              className="flex h-12 w-12 items-center justify-center rounded-full border border-[#102E35]/10 bg-white transition hover:scale-105 hover:border-[#D6BA78]"
             >
               <Heart
-                size={23}
-                fill={saved ? "#D6BA78" : "none"}
-                color={saved ? "#D6BA78" : "#102E35"}
+                size={21}
+                className={
+                  saved ? "fill-[#D6BA78] text-[#D6BA78]" : "text-[#102E35]"
+                }
               />
             </button>
 
             <button
+              type="button"
               onClick={handleShare}
-              className="bg-white border border-gray-200 px-4 py-3 rounded-xl flex items-center gap-2 hover:border-[#D6BA78] transition"
+              className="flex h-12 items-center gap-2 rounded-full border border-[#102E35]/10 bg-white px-5 text-sm font-medium transition hover:border-[#D6BA78]"
             >
-              <Share2 size={19} />
+              {copiedId === id ? (
+                <Check size={19} className="text-[#1D5C63]" />
+              ) : (
+                <Share2 size={19} />
+              )}
+
               {copiedId === id ? "Copied!" : "Share"}
             </button>
           </div>
         </motion.div>
 
-        {/* MAIN CONTENT */}
-        <div className="grid lg:grid-cols-3 gap-8">
-          {/* LEFT SIDE */}
-          <div className="lg:col-span-2 space-y-7">
-            {/* IMAGE */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.98 }}
-              animate={{ opacity: 1, scale: 1 }}
-              transition={{ duration: 0.5 }}
-              className="relative overflow-hidden rounded-3xl h-75 md:h-120 bg-gray-200"
-            >
-              <img
-                src={listing.image}
-                alt={listing.title}
-                className="w-full h-full object-cover"
-              />
+        {/* MAIN IMAGE */}
 
-              <span className="absolute top-5 left-5 bg-white px-4 py-2 rounded-full text-sm font-semibold">
-                {listing.category === "House"
-                  ? "Bahir Dar Property"
-                  : "Bahir Dar Vehicle"}
-              </span>
-            </motion.div>
-
-            {/* OVERVIEW */}
-            <div className="bg-white p-6 md:p-8 rounded-3xl border border-gray-100">
-              <h2 className="text-2xl font-bold mb-6">Listing Overview</h2>
-
-              <div className="grid grid-cols-2 md:grid-cols-3 gap-4">
-                <div className="bg-[#F8F7F3] rounded-2xl p-4">
-                  <Icon className="text-[#1D5C63] mb-3" />
-                  <p className="text-sm text-gray-500">Category</p>
-                  <p className="font-bold mt-1">{listing.category}</p>
-                </div>
-
-                <div className="bg-[#F8F7F3] rounded-2xl p-4">
-                  <CalendarDays className="text-[#1D5C63] mb-3" />
-                  <p className="text-sm text-gray-500">Availability</p>
-                  <p className="font-bold mt-1">For {listing.type}</p>
-                </div>
-
-                <div className="bg-[#F8F7F3] rounded-2xl p-4">
-                  <MapPin className="text-[#1D5C63] mb-3" />
-                  <p className="text-sm text-gray-500">City</p>
-                  <p className="font-bold mt-1">Bahir Dar</p>
-                </div>
-              </div>
+        <motion.div
+          key={listing.id}
+          initial={{ opacity: 0, scale: 0.98 }}
+          animate={{ opacity: 1, scale: 1 }}
+          transition={{ duration: 0.6 }}
+          className="relative mb-12 h-80 overflow-hidden rounded-3xl bg-[#102E35] md:h-130 lg:h-150"
+        >
+          {!imageError ? (
+            <img
+              key={listing.image}
+              src={listing.image}
+              alt={listing.title}
+              onError={() => setImageError(true)}
+              onLoad={() => setImageError(false)}
+              className="h-full w-full object-cover"
+            />
+          ) : (
+            <div className="flex h-full flex-col items-center justify-center gap-4 text-white/60">
+              <Icon size={65} strokeWidth={1} />
+              <p>Listing image unavailable</p>
             </div>
+          )}
 
-            {/* DESCRIPTION */}
-            <div className="bg-white p-6 md:p-8 rounded-3xl border border-gray-100">
-              <h2 className="text-2xl font-bold mb-4">Description</h2>
+          <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#102E35]/70 via-transparent to-black/10" />
 
-              <p className="text-gray-600 leading-8">{listing.details}</p>
-
-              <p className="text-gray-500 mt-4 leading-7">
-                Explore this {listing.category.toLowerCase()} available for{" "}
-                {listing.type.toLowerCase()} in Bahir Dar. Contact the seller to
-                confirm availability, arrange a viewing and request additional
-                information.
-              </p>
-            </div>
-
-            {/* SAFETY */}
-            <div className="bg-[#1D5C63]/10 p-6 rounded-2xl flex gap-4">
-              <ShieldCheck size={28} className="text-[#1D5C63] shrink-0" />
-
-              <div>
-                <h3 className="font-bold">Stay safe with TANA</h3>
-
-                <p className="text-sm text-gray-600 mt-2 leading-6">
-                  Always verify the listing and meet the seller safely. Avoid
-                  sending advance payments before confirming the property or
-                  vehicle.
-                </p>
-              </div>
-            </div>
+          <div className="absolute left-6 top-6 rounded-full border border-white/40 bg-white/95 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#102E35] md:left-8 md:top-8">
+            {isHouse ? "Bahir Dar Property" : "Bahir Dar Vehicle"}
           </div>
 
-          {/* RIGHT SIDE */}
-          <div>
-            <div className="bg-white rounded-3xl p-6 border border-gray-100 lg:sticky lg:top-6">
-              <p className="text-sm text-gray-500">Listed price</p>
+          <div className="absolute bottom-7 left-7 right-7 flex items-end justify-between md:bottom-10 md:left-10 md:right-10">
+            <div>
+              <p className="mb-2 text-xs uppercase tracking-[0.25em] text-white/70">
+                {isHouse ? "Find your place" : "Find your next drive"}
+              </p>
 
-              <h2 className="text-3xl font-bold mt-2 text-[#1D5C63]">
-                {listing.priceLabel}
+              <h2 className="font-serif text-2xl italic text-white md:text-4xl">
+                {isHouse ? "Good things begin here." : "The road is yours."}
+              </h2>
+            </div>
+
+            <span className="hidden rounded-full border border-white/40 px-4 py-2 text-xs text-white md:block">
+              TANA. / 0{listing.id}
+            </span>
+          </div>
+        </motion.div>
+
+        {/* CONTENT + PRICE CARD */}
+
+        <div className="grid gap-10 lg:grid-cols-3">
+          <div className="space-y-10 lg:col-span-2">
+            {/* OVERVIEW */}
+
+            <section>
+              <div className="mb-6 flex items-center gap-3">
+                <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A58A50]">
+                  01 / The essentials
+                </span>
+
+                <span className="h-px flex-1 bg-[#102E35]/10" />
+              </div>
+
+              <h2 className="mb-6 font-serif text-3xl text-[#102E35] md:text-4xl">
+                Listing overview<span className="text-[#D6BA78]">.</span>
               </h2>
 
-              <div className="border-t border-gray-100 my-6" />
+              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+                {overview.map((item) => {
+                  const OverviewIcon = item.icon;
 
-              <div className="flex items-center gap-4">
-                <div className="w-14 h-14 rounded-full bg-[#102E35] text-[#D6BA78] flex items-center justify-center text-xl font-bold">
-                  T
+                  return (
+                    <div
+                      key={item.label}
+                      className="rounded-2xl border border-[#102E35]/5 bg-white p-6 transition hover:-translate-y-1 hover:border-[#D6BA78]/60 hover:shadow-md"
+                    >
+                      <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-xl bg-[#1D5C63]/10">
+                        <OverviewIcon size={23} className="text-[#1D5C63]" />
+                      </div>
+
+                      <p className="text-xs uppercase tracking-wider text-gray-400">
+                        {item.label}
+                      </p>
+
+                      <p className="mt-2 text-lg font-semibold text-[#102E35]">
+                        {item.value}
+                      </p>
+                    </div>
+                  );
+                })}
+              </div>
+            </section>
+
+            {/* DESCRIPTION */}
+
+            <section className="border-t border-[#102E35]/10 pt-9">
+              <div className="mb-5 flex items-center gap-3">
+                <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A58A50]">
+                  02 / About this listing
+                </span>
+
+                <span className="h-px flex-1 bg-[#102E35]/10" />
+              </div>
+
+              <h2 className="font-serif text-3xl text-[#102E35] md:text-4xl">
+                {isHouse
+                  ? "A place to call yours."
+                  : "Make every journey yours."}
+              </h2>
+
+              <p className="mt-6 text-lg font-medium text-[#1D5C63]">
+                {listing.details}
+              </p>
+
+              <p className="mt-4 max-w-2xl text-sm leading-8 text-gray-500 md:text-base">
+                Explore this {listing.category.toLowerCase()} available for{" "}
+                {listing.type.toLowerCase()} in {listing.location}. Discover
+                more information about its condition, availability and price
+                directly with the seller.
+              </p>
+            </section>
+
+            {/* SAFETY NOTICE */}
+
+            <section className="flex gap-4 rounded-2xl border border-[#1D5C63]/10 bg-[#1D5C63]/5 p-6 md:p-7">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1D5C63]/10">
+                <ShieldCheck size={25} className="text-[#1D5C63]" />
+              </div>
+
+              <div>
+                <h3 className="font-semibold text-[#102E35]">
+                  Stay safe with TANA.
+                </h3>
+
+                <p className="mt-2 text-sm leading-6 text-gray-500">
+                  Always verify the listing, confirm ownership and meet the
+                  seller safely. Avoid sending advance payments before
+                  confirming the property or vehicle.
+                </p>
+              </div>
+            </section>
+          </div>
+
+          {/* PREMIUM PRICE SIDEBAR */}
+
+          <aside>
+            <div className="overflow-hidden rounded-3xl bg-[#102E35] text-white lg:sticky lg:top-6">
+              <div className="p-7 md:p-8">
+                <div className="mb-7 flex items-center justify-between">
+                  <span className="text-xs uppercase tracking-[0.22em] text-white/50">
+                    Listed price
+                  </span>
+
+                  <span className="rounded-full border border-[#D6BA78]/30 px-3 py-1 text-xs text-[#D6BA78]">
+                    For {listing.type}
+                  </span>
                 </div>
 
-                <div>
-                  <h3 className="font-bold">Seller Information</h3>
+                <h2 className="text-3xl font-semibold tracking-tight text-white md:text-4xl">
+                  {listing.priceLabel}
+                </h2>
 
-                  <p className="text-sm text-gray-500 mt-1">
-                    Contact details pending
+                <p className="mt-3 text-sm text-white/45">
+                  Confirm final price directly with the seller.
+                </p>
+
+                <div className="my-8 h-px bg-white/10" />
+
+                <div className="flex items-center gap-4">
+                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#D6BA78] font-serif text-2xl text-[#102E35]">
+                    T
+                  </div>
+
+                  <div>
+                    <h3 className="font-semibold">Seller information</h3>
+
+                    <p className="mt-1 text-sm text-white/45">
+                      Contact details pending
+                    </p>
+                  </div>
+                </div>
+
+                <div className="mt-8 space-y-3">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.alert(
+                        "Seller contact details are not available for this demo listing yet.",
+                      )
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D6BA78] py-4 font-semibold text-[#102E35] transition hover:bg-[#E5CC94]"
+                  >
+                    <Phone size={19} />
+                    Contact Seller
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() =>
+                      window.alert(
+                        "Messaging will be available when seller accounts are connected.",
+                      )
+                    }
+                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 py-4 font-medium text-white transition hover:bg-white/10"
+                  >
+                    <MessageCircle size={19} />
+                    Send Message
+                  </button>
+                </div>
+
+                <div className="mt-6 flex items-start gap-2">
+                  <ShieldCheck size={17} className="shrink-0 text-[#D6BA78]" />
+
+                  <p className="text-xs leading-5 text-white/45">
+                    Verify availability and ownership before making any payment.
                   </p>
                 </div>
               </div>
 
-              <div className="mt-6 space-y-3">
-                <button
-                  onClick={() =>
-                    window.alert(
-                      "Seller contact details are not available for this demo listing yet.",
-                    )
-                  }
-                  className="w-full bg-[#102E35] hover:bg-[#1D5C63] text-white py-4 rounded-xl flex items-center justify-center gap-2 transition font-semibold"
-                >
-                  <Phone size={19} />
-                  Contact Seller
-                </button>
-
-                <button
-                  onClick={() =>
-                    window.alert(
-                      "Messaging will be available when seller accounts are connected.",
-                    )
-                  }
-                  className="w-full border border-[#1D5C63] text-[#1D5C63] py-4 rounded-xl flex items-center justify-center gap-2 hover:bg-[#1D5C63]/5 transition font-semibold"
-                >
-                  <MessageCircle size={19} />
-                  Send Message
-                </button>
+              <div className="border-t border-white/10 px-8 py-4">
+                <p className="text-center text-xs uppercase tracking-[0.2em] text-white/35">
+                  Made for Bahir Dar
+                </p>
               </div>
-
-              <p className="text-xs text-gray-400 text-center mt-5 leading-5">
-                Confirm the price and availability directly with the seller.
-              </p>
             </div>
-          </div>
+          </aside>
         </div>
 
-        {/* RELATED LISTINGS */}
+        {/* SIMILAR LISTINGS */}
+
         {relatedListings.length > 0 && (
-          <section className="mt-20">
-            <p className="text-[#1D5C63] uppercase tracking-widest text-sm font-semibold">
-              Discover More
-            </p>
+          <section className="mt-20 border-t border-[#102E35]/10 pt-12">
+            <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
+              <div>
+                <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#A58A50]">
+                  Continue exploring
+                </p>
 
-            <h2 className="text-3xl font-bold mt-2 mb-8">Similar Listings</h2>
+                <h2 className="font-serif text-4xl text-[#102E35] md:text-5xl">
+                  You may also like
+                  <span className="text-[#D6BA78]">.</span>
+                </h2>
+              </div>
 
-            <div className="grid md:grid-cols-3 gap-6">
+              <Link
+                to="/#listings"
+                className="flex items-center gap-2 text-sm font-semibold text-[#1D5C63] transition hover:text-[#A58A50]"
+              >
+                Explore all listings
+                <ArrowRight size={18} />
+              </Link>
+            </div>
+
+            <div className="grid gap-6 md:grid-cols-3">
               {relatedListings.map((item) => (
                 <Link
                   key={item.id}
                   to={`/listing/${item.id}`}
-                  className="group bg-white rounded-2xl overflow-hidden border border-gray-100 hover:shadow-xl transition"
+                  onClick={() => setImageError(false)}
+                  className="group overflow-hidden rounded-2xl border border-[#102E35]/5 bg-white transition duration-500 hover:-translate-y-2 hover:shadow-xl"
                 >
-                  <div className="h-52 overflow-hidden">
+                  <div className="relative h-60 overflow-hidden bg-[#102E35]/10">
                     <img
                       src={item.image}
                       alt={item.title}
-                      className="w-full h-full object-cover group-hover:scale-110 transition duration-500"
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                     />
+
+                    <div className="absolute left-4 top-4 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#102E35]">
+                      For {item.type}
+                    </div>
                   </div>
 
-                  <div className="p-5">
-                    <span className="text-sm text-gray-500">
-                      {item.category} • For {item.type}
-                    </span>
+                  <div className="p-6">
+                    <p className="text-xs uppercase tracking-wider text-[#A58A50]">
+                      {item.category}
+                    </p>
 
-                    <h3 className="text-lg font-bold mt-2">{item.title}</h3>
+                    <h3 className="mt-3 text-xl font-semibold text-[#102E35]">
+                      {item.title}
+                    </h3>
 
-                    <p className="text-sm text-gray-500 mt-2 flex items-center gap-1">
+                    <p className="mt-3 flex items-center gap-2 text-sm text-gray-400">
                       <MapPin size={15} />
                       {item.location}
                     </p>
 
-                    <div className="flex items-center justify-between mt-5">
-                      <p className="font-bold text-[#1D5C63]">
+                    <div className="my-5 h-px bg-gray-100" />
+
+                    <div className="flex items-center justify-between">
+                      <p className="text-lg font-bold text-[#1D5C63]">
                         {item.priceLabel}
                       </p>
 
-                      <ArrowRight
-                        size={20}
-                        className="group-hover:translate-x-1 transition"
-                      />
+                      <div className="flex h-10 w-10 items-center justify-center rounded-full bg-[#F8F7F3] transition group-hover:bg-[#102E35] group-hover:text-white">
+                        <ArrowRight size={19} />
+                      </div>
                     </div>
                   </div>
                 </Link>
@@ -344,11 +531,33 @@ export default function ListingDetails() {
           </section>
         )}
 
-        {/* FOOTER */}
-        <footer className="mt-20 border-t border-gray-200 py-8 flex flex-col md:flex-row justify-between gap-4 text-sm text-gray-500">
-          <p>© {new Date().getFullYear()} TANA. All rights reserved.</p>
+        {/* PREMIUM FOOTER */}
 
-          <p>Made for Bahir Dar, Ethiopia 🇪🇹</p>
+        <footer className="mt-20 border-t border-[#102E35]/10 py-10">
+          <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
+            <div>
+              <Link to="/" className="text-3xl font-bold text-[#102E35]">
+                TANA
+                <span className="text-[#D6BA78]">.</span>
+              </Link>
+
+              <p className="mt-2 font-serif italic text-[#1D5C63]">
+                Good things begin with the right place.
+              </p>
+            </div>
+
+            <p className="text-xs text-gray-400">
+              © {new Date().getFullYear()} TANA. All rights reserved.
+            </p>
+
+            <Link
+              to="/"
+              className="flex items-center gap-2 text-sm text-[#1D5C63] transition hover:text-[#A58A50]"
+            >
+              Back to Home
+              <ArrowRight size={16} />
+            </Link>
+          </div>
         </footer>
       </div>
     </main>

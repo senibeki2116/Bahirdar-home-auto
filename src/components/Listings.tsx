@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link } from "react-router-dom";
 import {
   ArrowRight,
   MapPin,
@@ -67,6 +68,7 @@ export default function Listings({
     return matchesFilter && matchesSearch;
   });
 
+  // Add or remove favorites
   const toggleFavorite = (id: number) => {
     setFavorites((previous) =>
       previous.includes(id)
@@ -75,6 +77,7 @@ export default function Listings({
     );
   };
 
+  // Reset search and filters
   const clearSearch = () => {
     setFilter("All");
     setLocalSearch("");
@@ -118,7 +121,7 @@ export default function Listings({
           </div>
         </div>
 
-        {/* LOCAL SEARCH BAR */}
+        {/* SEARCH BAR */}
 
         <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-[#102E35]/10 bg-white p-3 shadow-sm sm:flex-row">
           <div className="flex flex-1 items-center gap-3 px-3">
@@ -234,7 +237,7 @@ export default function Listings({
                     }}
                   />
 
-                  <div className="absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-black/10" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-black/10" />
 
                   {/* CATEGORY BADGES */}
 
@@ -248,7 +251,7 @@ export default function Listings({
                     </span>
                   </div>
 
-                  {/* FAVORITE */}
+                  {/* FAVORITE BUTTON */}
 
                   <button
                     type="button"
@@ -258,6 +261,7 @@ export default function Listings({
                         ? "Remove from favorites"
                         : "Add to favorites"
                     }
+                    aria-pressed={favorites.includes(item.id)}
                     className="absolute right-4 top-4 flex h-10 w-10 items-center justify-center rounded-full bg-white/90 text-[#102E35] shadow-md backdrop-blur transition hover:scale-110"
                   >
                     <Heart
@@ -296,13 +300,10 @@ export default function Listings({
                     {item.priceLabel}
                   </p>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      alert(
-                        `${item.title}\n${item.priceLabel}\n${item.details}\n\nFull details page coming next.`,
-                      )
-                    }
+                  {/* WORKING VIEW DETAILS LINK */}
+
+                  <Link
+                    to={`/listing/${item.id}`}
                     className="mt-5 flex w-full items-center justify-between rounded-xl bg-[#F8F7F3] px-4 py-3 text-sm font-semibold text-[#102E35] transition-all duration-300 hover:bg-[#102E35] hover:text-white"
                   >
                     View Details
@@ -310,7 +311,7 @@ export default function Listings({
                       size={18}
                       className="transition-transform group-hover:translate-x-1"
                     />
-                  </button>
+                  </Link>
                 </div>
               </motion.article>
             ))}
@@ -321,8 +322,14 @@ export default function Listings({
 
         {filteredListings.length === 0 && (
           <motion.div
-            initial={{ opacity: 0, y: 15 }}
-            animate={{ opacity: 1, y: 0 }}
+            initial={{
+              opacity: 0,
+              y: 15,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
             className="flex flex-col items-center rounded-3xl border border-dashed border-[#102E35]/20 bg-white px-6 py-20 text-center"
           >
             <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#D6BA78]/20">

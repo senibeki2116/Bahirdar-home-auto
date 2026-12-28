@@ -15,18 +15,23 @@ import {
   CalendarDays,
   Check,
   ChevronRight,
+  ChevronLeft,
+  ImageOff,
 } from "lucide-react";
 
-import { listings } from "../data/listings";
+import { getListings } from "../data/listings";
 
 export default function ListingDetails() {
   const { id } = useParams<{ id: string }>();
 
-  const [savedIds, setSavedIds] = useState<number[]>([]);
-  const [copiedId, setCopiedId] = useState<string | undefined>();
-  const [imageError, setImageError] = useState(false);
+  const listings = getListings();
 
   const listing = listings.find((item) => String(item.id) === id);
+
+  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [copiedId, setCopiedId] = useState<string | undefined>();
+  const [activeImage, setActiveImage] = useState(0);
+  const [imageError, setImageError] = useState(false);
 
   const saved = listing ? savedIds.includes(listing.id) : false;
 
@@ -76,6 +81,38 @@ export default function ListingDetails() {
 
   const Icon = isHouse ? Home : Car;
 
+  // Use all uploaded photos or fall back to the cover.
+  const photos =
+    listing.images && listing.images.length > 0
+      ? listing.images
+      : listing.image
+        ? [listing.image]
+        : [];
+
+  const selectedImage = photos[activeImage] || photos[0];
+
+  // Ethiopian phone number formatting.
+  const rawPhone = listing.phone || "";
+
+  let normalizedPhone = rawPhone.replace(/\D/g, "");
+
+  if (normalizedPhone.startsWith("0")) {
+    normalizedPhone = "251" + normalizedPhone.slice(1);
+  } else if (
+    normalizedPhone.length === 9 &&
+    !normalizedPhone.startsWith("251")
+  ) {
+    normalizedPhone = "251" + normalizedPhone;
+  }
+
+  const phoneAvailable = /^251[79]\d{8}$/.test(normalizedPhone);
+
+  const sellerName = listing.ownerName?.trim() || "TANA Seller";
+
+  const whatsappMessage = encodeURIComponent(
+    `Hello ${sellerName}, I am interested in your TANA listing: ${listing.title}. Is it still available?`,
+  );
+
   const relatedListings = listings
     .filter(
       (item) => item.category === listing.category && item.id !== listing.id,
@@ -100,10 +137,26 @@ export default function ListingDetails() {
     },
   ];
 
+  const selectImage = (index: number) => {
+    setActiveImage(index);
+    setImageError(false);
+  };
+
+  const previousImage = () => {
+    if (!photos.length) return;
+
+    selectImage((activeImage - 1 + photos.length) % photos.length);
+  };
+
+  const nextImage = () => {
+    if (!photos.length) return;
+
+    selectImage((activeImage + 1) % photos.length);
+  };
+
   return (
     <main className="min-h-screen bg-[#F8F7F3] text-[#102E35]">
       {/* PREMIUM NAVBAR */}
-
       <nav className="border-b border-white/10 bg-[#102E35] text-white">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6 lg:px-8">
           <Link to="/" className="text-3xl font-bold tracking-tight">
@@ -131,7 +184,6 @@ export default function ListingDetails() {
 
       <div className="mx-auto max-w-7xl px-6 pb-10 pt-8 lg:px-8">
         {/* BREADCRUMB */}
-
         <div className="mb-10 flex flex-wrap items-center gap-2 text-xs text-gray-400 md:text-sm">
           <Link to="/" className="transition hover:text-[#1D5C63]">
             Home
@@ -149,8 +201,8 @@ export default function ListingDetails() {
         </div>
 
         {/* TITLE SECTION */}
-
         <motion.div
+          key={`title-${listing.id}`}
           initial={{ opacity: 0, y: 24 }}
           animate={{ opacity: 1, y: 0 }}
           transition={{ duration: 0.5 }}
@@ -186,8 +238,7 @@ export default function ListingDetails() {
             </p>
           </div>
 
-          {/* ACTION BUTTONS */}
-
+          {/* FAVORITE + SHARE */}
           <div className="flex shrink-0 gap-3">
             <button
               type="button"
@@ -226,38 +277,69 @@ export default function ListingDetails() {
           </div>
         </motion.div>
 
-        {/* MAIN IMAGE */}
-
+        {/* MAIN IMAGE GALLERY */}
         <motion.div
           key={listing.id}
           initial={{ opacity: 0, scale: 0.98 }}
           animate={{ opacity: 1, scale: 1 }}
           transition={{ duration: 0.6 }}
-          className="relative mb-12 h-80 overflow-hidden rounded-3xl bg-[#102E35] md:h-130 lg:h-150"
+          className="relative mb-4 h-80 overflow-hidden rounded-3xl bg-[#102E35] md:h-130 lg:h-150"
         >
-          {!imageError ? (
+          {selectedImage && !imageError ? (
             <img
-              key={listing.image}
-              src={listing.image}
-              alt={listing.title}
+              key={selectedImage}
+              src={selectedImage}
+              alt={`${listing.title} photo ${activeImage + 1}`}
               onError={() => setImageError(true)}
-              onLoad={() => setImageError(false)}
               className="h-full w-full object-cover"
             />
           ) : (
             <div className="flex h-full flex-col items-center justify-center gap-4 text-white/60">
-              <Icon size={65} strokeWidth={1} />
+              <ImageOff size={65} strokeWidth={1} />
+
               <p>Listing image unavailable</p>
             </div>
           )}
 
           <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#102E35]/70 via-transparent to-black/10" />
 
+          {/* TOP BADGE */}
           <div className="absolute left-6 top-6 rounded-full border border-white/40 bg-white/95 px-4 py-2 text-xs font-semibold uppercase tracking-wider text-[#102E35] md:left-8 md:top-8">
             {isHouse ? "Bahir Dar Property" : "Bahir Dar Vehicle"}
           </div>
 
-          <div className="absolute bottom-7 left-7 right-7 flex items-end justify-between md:bottom-10 md:left-10 md:right-10">
+          {/* IMAGE COUNTER */}
+          {photos.length > 0 && (
+            <div className="absolute right-6 top-6 rounded-full bg-black/50 px-4 py-2 text-xs font-medium text-white backdrop-blur-md md:right-8 md:top-8">
+              {activeImage + 1} / {photos.length}
+            </div>
+          )}
+
+          {/* GALLERY ARROWS */}
+          {photos.length > 1 && (
+            <>
+              <button
+                type="button"
+                onClick={previousImage}
+                aria-label="Previous image"
+                className="absolute left-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#102E35] shadow-lg transition hover:scale-110 hover:bg-white md:left-8"
+              >
+                <ChevronLeft size={25} />
+              </button>
+
+              <button
+                type="button"
+                onClick={nextImage}
+                aria-label="Next image"
+                className="absolute right-4 top-1/2 flex h-12 w-12 -translate-y-1/2 items-center justify-center rounded-full bg-white/90 text-[#102E35] shadow-lg transition hover:scale-110 hover:bg-white md:right-8"
+              >
+                <ChevronRight size={25} />
+              </button>
+            </>
+          )}
+
+          {/* BOTTOM TEXT */}
+          <div className="pointer-events-none absolute bottom-7 left-7 right-7 flex items-end justify-between md:bottom-10 md:left-10 md:right-10">
             <div>
               <p className="mb-2 text-xs uppercase tracking-[0.25em] text-white/70">
                 {isHouse ? "Find your place" : "Find your next drive"}
@@ -269,17 +351,41 @@ export default function ListingDetails() {
             </div>
 
             <span className="hidden rounded-full border border-white/40 px-4 py-2 text-xs text-white md:block">
-              TANA. / 0{listing.id}
+              TANA. / {String(listing.id).padStart(2, "0")}
             </span>
           </div>
         </motion.div>
 
-        {/* CONTENT + PRICE CARD */}
+        {/* THUMBNAILS */}
+        {photos.length > 1 && (
+          <div className="mb-12 flex gap-3 overflow-x-auto pb-2">
+            {photos.map((photo, index) => (
+              <button
+                key={`${index}-${photo}`}
+                type="button"
+                onClick={() => selectImage(index)}
+                aria-label={`View photo ${index + 1}`}
+                aria-pressed={activeImage === index}
+                className={`h-20 w-28 shrink-0 overflow-hidden rounded-xl border-2 transition md:h-24 md:w-36 ${
+                  activeImage === index
+                    ? "border-[#D6BA78] shadow-md"
+                    : "border-transparent opacity-65 hover:opacity-100"
+                }`}
+              >
+                <img
+                  src={photo}
+                  alt={`${listing.title} thumbnail ${index + 1}`}
+                  className="h-full w-full object-cover"
+                />
+              </button>
+            ))}
+          </div>
+        )}
 
-        <div className="grid gap-10 lg:grid-cols-3">
+        {/* CONTENT + SELLER CARD */}
+        <div className="mt-12 grid gap-10 lg:grid-cols-3">
           <div className="space-y-10 lg:col-span-2">
             {/* OVERVIEW */}
-
             <section>
               <div className="mb-6 flex items-center gap-3">
                 <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A58A50]">
@@ -290,7 +396,8 @@ export default function ListingDetails() {
               </div>
 
               <h2 className="mb-6 font-serif text-3xl text-[#102E35] md:text-4xl">
-                Listing overview<span className="text-[#D6BA78]">.</span>
+                Listing overview
+                <span className="text-[#D6BA78]">.</span>
               </h2>
 
               <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
@@ -320,7 +427,6 @@ export default function ListingDetails() {
             </section>
 
             {/* DESCRIPTION */}
-
             <section className="border-t border-[#102E35]/10 pt-9">
               <div className="mb-5 flex items-center gap-3">
                 <span className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A58A50]">
@@ -336,20 +442,19 @@ export default function ListingDetails() {
                   : "Make every journey yours."}
               </h2>
 
-              <p className="mt-6 text-lg font-medium text-[#1D5C63]">
-                {listing.details}
+              <p className="mt-6 whitespace-pre-line text-lg font-medium leading-8 text-[#1D5C63]">
+                {listing.description || listing.details}
               </p>
 
               <p className="mt-4 max-w-2xl text-sm leading-8 text-gray-500 md:text-base">
                 Explore this {listing.category.toLowerCase()} available for{" "}
-                {listing.type.toLowerCase()} in {listing.location}. Discover
-                more information about its condition, availability and price
-                directly with the seller.
+                {listing.type.toLowerCase()} in {listing.location}. Contact the
+                seller directly to confirm its condition, availability and final
+                price.
               </p>
             </section>
 
             {/* SAFETY NOTICE */}
-
             <section className="flex gap-4 rounded-2xl border border-[#1D5C63]/10 bg-[#1D5C63]/5 p-6 md:p-7">
               <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#1D5C63]/10">
                 <ShieldCheck size={25} className="text-[#1D5C63]" />
@@ -370,7 +475,6 @@ export default function ListingDetails() {
           </div>
 
           {/* PREMIUM PRICE SIDEBAR */}
-
           <aside>
             <div className="overflow-hidden rounded-3xl bg-[#102E35] text-white lg:sticky lg:top-6">
               <div className="p-7 md:p-8">
@@ -394,46 +498,52 @@ export default function ListingDetails() {
 
                 <div className="my-8 h-px bg-white/10" />
 
+                {/* REAL SELLER INFORMATION */}
                 <div className="flex items-center gap-4">
-                  <div className="flex h-14 w-14 items-center justify-center rounded-full bg-[#D6BA78] font-serif text-2xl text-[#102E35]">
-                    T
+                  <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-full bg-[#D6BA78] font-serif text-2xl text-[#102E35]">
+                    {sellerName.charAt(0).toUpperCase()}
                   </div>
 
                   <div>
-                    <h3 className="font-semibold">Seller information</h3>
+                    <p className="text-xs uppercase tracking-wider text-white/45">
+                      Seller information
+                    </p>
 
-                    <p className="mt-1 text-sm text-white/45">
-                      Contact details pending
+                    <h3 className="mt-1 font-semibold">{sellerName}</h3>
+
+                    <p className="mt-1 text-sm text-white/55">
+                      {phoneAvailable ? rawPhone : "Contact unavailable"}
                     </p>
                   </div>
                 </div>
 
+                {/* WORKING CONTACT BUTTONS */}
                 <div className="mt-8 space-y-3">
-                  <button
-                    type="button"
-                    onClick={() =>
-                      window.alert(
-                        "Seller contact details are not available for this demo listing yet.",
-                      )
-                    }
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D6BA78] py-4 font-semibold text-[#102E35] transition hover:bg-[#E5CC94]"
-                  >
-                    <Phone size={19} />
-                    Contact Seller
-                  </button>
+                  {phoneAvailable ? (
+                    <>
+                      <a
+                        href={`tel:+${normalizedPhone}`}
+                        className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#D6BA78] py-4 font-semibold text-[#102E35] transition hover:bg-[#E5CC94]"
+                      >
+                        <Phone size={19} />
+                        Call Seller
+                      </a>
 
-                  <button
-                    type="button"
-                    onClick={() =>
-                      window.alert(
-                        "Messaging will be available when seller accounts are connected.",
-                      )
-                    }
-                    className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 py-4 font-medium text-white transition hover:bg-white/10"
-                  >
-                    <MessageCircle size={19} />
-                    Send Message
-                  </button>
+                      <a
+                        href={`https://wa.me/${normalizedPhone}?text=${whatsappMessage}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 py-4 font-medium text-white transition hover:bg-white/10"
+                      >
+                        <MessageCircle size={19} />
+                        Message on WhatsApp
+                      </a>
+                    </>
+                  ) : (
+                    <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center text-sm leading-6 text-white/60">
+                      Seller contact details are not available for this listing.
+                    </div>
+                  )}
                 </div>
 
                 <div className="mt-6 flex items-start gap-2">
@@ -455,7 +565,6 @@ export default function ListingDetails() {
         </div>
 
         {/* SIMILAR LISTINGS */}
-
         {relatedListings.length > 0 && (
           <section className="mt-20 border-t border-[#102E35]/10 pt-12">
             <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
@@ -484,7 +593,7 @@ export default function ListingDetails() {
                 <Link
                   key={item.id}
                   to={`/listing/${item.id}`}
-                  onClick={() => setImageError(false)}
+                  onClick={() => selectImage(0)}
                   className="group overflow-hidden rounded-2xl border border-[#102E35]/5 bg-white transition duration-500 hover:-translate-y-2 hover:shadow-xl"
                 >
                   <div className="relative h-60 overflow-hidden bg-[#102E35]/10">
@@ -532,7 +641,6 @@ export default function ListingDetails() {
         )}
 
         {/* PREMIUM FOOTER */}
-
         <footer className="mt-20 border-t border-[#102E35]/10 py-10">
           <div className="flex flex-col items-center justify-between gap-6 md:flex-row">
             <div>

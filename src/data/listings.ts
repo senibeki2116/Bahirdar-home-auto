@@ -7,10 +7,14 @@ export interface Listing {
   priceLabel: string;
   location: string;
   image: string;
+  images?: string[];
   details: string;
+  description?: string;
+  ownerName?: string;
+  phone?: string;
 }
 
-export const listings: Listing[] = [
+export const defaultListings: Listing[] = [
   {
     id: 1,
     title: "Modern Family Villa",
@@ -56,3 +60,28 @@ export const listings: Listing[] = [
     details: "Automatic • 7 Seats",
   },
 ];
+
+const STORAGE_KEY = "tanaMarketplaceListings";
+
+export function getListings(): Listing[] {
+  try {
+    const saved: Listing[] = JSON.parse(
+      localStorage.getItem(STORAGE_KEY) || "[]",
+    );
+
+    return [...saved, ...defaultListings];
+  } catch {
+    return defaultListings;
+  }
+}
+
+export function saveListing(listing: Listing): void {
+  const existing = getListings().filter(
+    (item) => !defaultListings.some((original) => original.id === item.id),
+  );
+
+  localStorage.setItem(STORAGE_KEY, JSON.stringify([listing, ...existing]));
+}
+
+// Preserves compatibility with your existing imports.
+export const listings: Listing[] = getListings();

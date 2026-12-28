@@ -12,7 +12,7 @@ import {
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
 
-import { listings } from "../data/listings";
+import { getListings } from "../data/listings";
 
 export type FilterType = "All" | "House" | "Car" | "Sale" | "Rent";
 
@@ -27,6 +27,9 @@ export default function Listings({
   searchCategory = "All",
   searchVersion = 0,
 }: ListingsProps) {
+  // LOAD ORIGINAL AND OWNER-CREATED LISTINGS
+  const [listings, setListings] = useState(() => getListings());
+
   const [filter, setFilter] = useState<FilterType>("All");
 
   const [favorites, setFavorites] = useState<number[]>([]);
@@ -35,25 +38,47 @@ export default function Listings({
 
   const filters: FilterType[] = ["All", "House", "Car", "Sale", "Rent"];
 
-  // Receive searches from the hero section
+  // REFRESH WHEN RETURNING TO HOMEPAGE
+  useEffect(() => {
+    const refreshListings = () => {
+      setListings(getListings());
+    };
+
+    refreshListings();
+
+    window.addEventListener("focus", refreshListings);
+    window.addEventListener("pageshow", refreshListings);
+    window.addEventListener("storage", refreshListings);
+
+    return () => {
+      window.removeEventListener("focus", refreshListings);
+
+      window.removeEventListener("pageshow", refreshListings);
+
+      window.removeEventListener("storage", refreshListings);
+    };
+  }, []);
+
+  // RECEIVE HERO SEARCH
   useEffect(() => {
     setFilter(searchCategory);
     setLocalSearch(searchQuery);
   }, [searchQuery, searchCategory, searchVersion]);
 
-  // Filter listings by category and search
+  // FILTER AND SEARCH
   const filteredListings = listings.filter((item) => {
     const matchesFilter =
       filter === "All" || item.category === filter || item.type === filter;
 
     const searchableText = `
-        ${item.title}
-        ${item.category}
-        ${item.type}
-        ${item.location}
-        ${item.details}
-        ${item.priceLabel}
-      `.toLowerCase();
+      ${item.title}
+      ${item.category}
+      ${item.type}
+      ${item.location}
+      ${item.details}
+      ${item.priceLabel}
+      ${item.description || ""}
+    `.toLowerCase();
 
     const searchWords = localSearch
       .toLowerCase()
@@ -68,7 +93,7 @@ export default function Listings({
     return matchesFilter && matchesSearch;
   });
 
-  // Add or remove favorites
+  // FAVORITES
   const toggleFavorite = (id: number) => {
     setFavorites((previous) =>
       previous.includes(id)
@@ -77,7 +102,7 @@ export default function Listings({
     );
   };
 
-  // Reset search and filters
+  // RESET SEARCH
   const clearSearch = () => {
     setFilter("All");
     setLocalSearch("");
@@ -90,7 +115,6 @@ export default function Listings({
     >
       <div className="mx-auto max-w-7xl">
         {/* HEADER */}
-
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
             <div className="mb-4 flex items-center gap-3">
@@ -122,7 +146,6 @@ export default function Listings({
         </div>
 
         {/* SEARCH BAR */}
-
         <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-[#102E35]/10 bg-white p-3 shadow-sm sm:flex-row">
           <div className="flex flex-1 items-center gap-3 px-3">
             <LayoutGrid size={21} className="shrink-0 text-[#A58A50]" />
@@ -147,7 +170,6 @@ export default function Listings({
         </div>
 
         {/* CATEGORY FILTERS */}
-
         <div className="mb-10 flex flex-wrap items-center gap-3">
           {filters.map((item) => (
             <button
@@ -177,7 +199,6 @@ export default function Listings({
         </div>
 
         {/* SEARCH RESULT MESSAGE */}
-
         {localSearch.trim() && (
           <div className="mb-7 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#D6BA78]/15 px-5 py-4">
             <p className="text-sm text-[#102E35]">
@@ -196,7 +217,6 @@ export default function Listings({
         )}
 
         {/* LISTINGS GRID */}
-
         <motion.div
           layout
           className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4"
@@ -225,7 +245,6 @@ export default function Listings({
                 className="group overflow-hidden rounded-2xl border border-[#102E35]/5 bg-white shadow-sm transition-all duration-500 hover:-translate-y-2 hover:shadow-xl"
               >
                 {/* IMAGE */}
-
                 <div className="relative h-60 overflow-hidden bg-[#102E35]/10">
                   <img
                     src={item.image}
@@ -239,8 +258,7 @@ export default function Listings({
 
                   <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-black/10" />
 
-                  {/* CATEGORY BADGES */}
-
+                  {/* BADGES */}
                   <div className="absolute left-4 top-4 flex flex-col gap-2">
                     <span className="w-fit rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#102E35]">
                       {item.category}
@@ -251,8 +269,7 @@ export default function Listings({
                     </span>
                   </div>
 
-                  {/* FAVORITE BUTTON */}
-
+                  {/* FAVORITE */}
                   <button
                     type="button"
                     onClick={() => toggleFavorite(item.id)}
@@ -276,7 +293,6 @@ export default function Listings({
                 </div>
 
                 {/* CONTENT */}
-
                 <div className="p-5">
                   <p className="mb-2 text-xs font-medium uppercase tracking-wider text-[#A58A50]">
                     {item.category === "House" ? "Property" : "Vehicle"}
@@ -288,7 +304,6 @@ export default function Listings({
 
                   <div className="mt-2 flex items-center gap-1.5 text-sm text-gray-400">
                     <MapPin size={14} />
-
                     {item.location}
                   </div>
 
@@ -300,8 +315,7 @@ export default function Listings({
                     {item.priceLabel}
                   </p>
 
-                  {/* WORKING VIEW DETAILS LINK */}
-
+                  {/* VIEW DETAILS */}
                   <Link
                     to={`/listing/${item.id}`}
                     className="mt-5 flex w-full items-center justify-between rounded-xl bg-[#F8F7F3] px-4 py-3 text-sm font-semibold text-[#102E35] transition-all duration-300 hover:bg-[#102E35] hover:text-white"
@@ -318,8 +332,7 @@ export default function Listings({
           </AnimatePresence>
         </motion.div>
 
-        {/* NO RESULTS */}
-
+        {/* EMPTY STATE */}
         {filteredListings.length === 0 && (
           <motion.div
             initial={{
@@ -355,8 +368,7 @@ export default function Listings({
           </motion.div>
         )}
 
-        {/* BOTTOM */}
-
+        {/* FOOTER QUOTE */}
         <div className="mt-14 flex flex-col items-center justify-center gap-4 text-center">
           <div className="h-px w-16 bg-[#D6BA78]" />
 

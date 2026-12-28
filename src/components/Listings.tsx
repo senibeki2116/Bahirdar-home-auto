@@ -1,4 +1,4 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   ArrowRight,
   MapPin,
@@ -6,22 +6,65 @@ import {
   CarFront,
   LayoutGrid,
   Heart,
+  SearchX,
+  RotateCcw,
 } from "lucide-react";
 import { motion, AnimatePresence } from "framer-motion";
+
 import { listings } from "../data/listings";
 
-type FilterType = "All" | "House" | "Car" | "Sale" | "Rent";
+export type FilterType = "All" | "House" | "Car" | "Sale" | "Rent";
 
-export default function Listings() {
+interface ListingsProps {
+  searchQuery?: string;
+  searchCategory?: FilterType;
+  searchVersion?: number;
+}
+
+export default function Listings({
+  searchQuery = "",
+  searchCategory = "All",
+  searchVersion = 0,
+}: ListingsProps) {
   const [filter, setFilter] = useState<FilterType>("All");
+
   const [favorites, setFavorites] = useState<number[]>([]);
+
+  const [localSearch, setLocalSearch] = useState("");
 
   const filters: FilterType[] = ["All", "House", "Car", "Sale", "Rent"];
 
-  const filteredListings = listings.filter((item) => {
-    if (filter === "All") return true;
+  // Receive searches from the hero section
+  useEffect(() => {
+    setFilter(searchCategory);
+    setLocalSearch(searchQuery);
+  }, [searchQuery, searchCategory, searchVersion]);
 
-    return item.category === filter || item.type === filter;
+  // Filter listings by category and search
+  const filteredListings = listings.filter((item) => {
+    const matchesFilter =
+      filter === "All" || item.category === filter || item.type === filter;
+
+    const searchableText = `
+        ${item.title}
+        ${item.category}
+        ${item.type}
+        ${item.location}
+        ${item.details}
+        ${item.priceLabel}
+      `.toLowerCase();
+
+    const searchWords = localSearch
+      .toLowerCase()
+      .trim()
+      .split(/\s+/)
+      .filter(Boolean);
+
+    const matchesSearch = searchWords.every((word) =>
+      searchableText.includes(word),
+    );
+
+    return matchesFilter && matchesSearch;
   });
 
   const toggleFavorite = (id: number) => {
@@ -32,13 +75,18 @@ export default function Listings() {
     );
   };
 
+  const clearSearch = () => {
+    setFilter("All");
+    setLocalSearch("");
+  };
+
   return (
     <section
       id="listings"
       className="bg-[#F8F7F3] px-6 py-24 md:px-12 lg:px-20"
     >
       <div className="mx-auto max-w-7xl">
-        {/* SECTION HEADER */}
+        {/* HEADER */}
 
         <div className="mb-10 flex flex-col justify-between gap-6 lg:flex-row lg:items-end">
           <div>
@@ -59,8 +107,8 @@ export default function Listings() {
             </h2>
 
             <p className="mt-5 max-w-lg text-sm leading-7 text-gray-500 md:text-base">
-              Explore selected homes and vehicles in Bahir Dar. Whether you are
-              buying, renting or discovering something new, start here.
+              Discover homes and vehicles in Bahir Dar. Find the right property
+              or car for your next chapter.
             </p>
           </div>
 
@@ -70,7 +118,32 @@ export default function Listings() {
           </div>
         </div>
 
-        {/* FILTER BUTTONS */}
+        {/* LOCAL SEARCH BAR */}
+
+        <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-[#102E35]/10 bg-white p-3 shadow-sm sm:flex-row">
+          <div className="flex flex-1 items-center gap-3 px-3">
+            <LayoutGrid size={21} className="shrink-0 text-[#A58A50]" />
+
+            <input
+              type="search"
+              value={localSearch}
+              onChange={(event) => setLocalSearch(event.target.value)}
+              placeholder="Search houses, cars, Toyota..."
+              className="w-full bg-transparent py-3 text-sm text-[#102E35] outline-none placeholder:text-gray-400"
+            />
+          </div>
+
+          <button
+            type="button"
+            onClick={clearSearch}
+            className="flex items-center justify-center gap-2 rounded-xl bg-[#102E35] px-5 py-3 text-sm font-semibold text-white transition hover:bg-[#1D5C63]"
+          >
+            <RotateCcw size={17} />
+            Clear Search
+          </button>
+        </div>
+
+        {/* CATEGORY FILTERS */}
 
         <div className="mb-10 flex flex-wrap items-center gap-3">
           {filters.map((item) => (
@@ -95,11 +168,31 @@ export default function Listings() {
           ))}
 
           <span className="ml-auto text-sm text-gray-400">
-            {filteredListings.length} listings
+            {filteredListings.length}{" "}
+            {filteredListings.length === 1 ? "listing" : "listings"}
           </span>
         </div>
 
-        {/* LISTING CARDS */}
+        {/* SEARCH RESULT MESSAGE */}
+
+        {localSearch.trim() && (
+          <div className="mb-7 flex flex-wrap items-center justify-between gap-3 rounded-xl bg-[#D6BA78]/15 px-5 py-4">
+            <p className="text-sm text-[#102E35]">
+              Showing results for{" "}
+              <span className="font-bold">"{localSearch}"</span>
+            </p>
+
+            <button
+              type="button"
+              onClick={clearSearch}
+              className="text-sm font-semibold text-[#1D5C63] underline"
+            >
+              Reset results
+            </button>
+          </div>
+        )}
+
+        {/* LISTINGS GRID */}
 
         <motion.div
           layout
@@ -143,10 +236,10 @@ export default function Listings() {
 
                   <div className="absolute inset-0 bg-linear-to-t from-black/25 via-transparent to-black/10" />
 
-                  {/* BADGES */}
+                  {/* CATEGORY BADGES */}
 
                   <div className="absolute left-4 top-4 flex flex-col gap-2">
-                    <span className="w-fit rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#102E35] shadow-sm">
+                    <span className="w-fit rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#102E35]">
                       {item.category}
                     </span>
 
@@ -155,7 +248,7 @@ export default function Listings() {
                     </span>
                   </div>
 
-                  {/* FAVORITE BUTTON */}
+                  {/* FAVORITE */}
 
                   <button
                     type="button"
@@ -178,7 +271,7 @@ export default function Listings() {
                   </button>
                 </div>
 
-                {/* CARD CONTENT */}
+                {/* CONTENT */}
 
                 <div className="p-5">
                   <p className="mb-2 text-xs font-medium uppercase tracking-wider text-[#A58A50]">
@@ -191,6 +284,7 @@ export default function Listings() {
 
                   <div className="mt-2 flex items-center gap-1.5 text-sm text-gray-400">
                     <MapPin size={14} />
+
                     {item.location}
                   </div>
 
@@ -198,19 +292,15 @@ export default function Listings() {
 
                   <div className="my-5 h-px bg-gray-100" />
 
-                  {/* PRICE */}
-
                   <p className="text-lg font-bold text-[#1D5C63]">
                     {item.priceLabel}
                   </p>
-
-                  {/* DETAILS */}
 
                   <button
                     type="button"
                     onClick={() =>
                       alert(
-                        `${item.title}\n${item.priceLabel}\n${item.details}\n\nListing details page coming next.`,
+                        `${item.title}\n${item.priceLabel}\n${item.details}\n\nFull details page coming next.`,
                       )
                     }
                     className="mt-5 flex w-full items-center justify-between rounded-xl bg-[#F8F7F3] px-4 py-3 text-sm font-semibold text-[#102E35] transition-all duration-300 hover:bg-[#102E35] hover:text-white"
@@ -227,24 +317,38 @@ export default function Listings() {
           </AnimatePresence>
         </motion.div>
 
-        {/* EMPTY STATE */}
+        {/* NO RESULTS */}
 
         {filteredListings.length === 0 && (
-          <div className="rounded-2xl border border-dashed border-gray-300 py-16 text-center">
-            <p className="text-gray-500">
-              No listings available in this category.
+          <motion.div
+            initial={{ opacity: 0, y: 15 }}
+            animate={{ opacity: 1, y: 0 }}
+            className="flex flex-col items-center rounded-3xl border border-dashed border-[#102E35]/20 bg-white px-6 py-20 text-center"
+          >
+            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#D6BA78]/20">
+              <SearchX size={36} className="text-[#A58A50]" />
+            </div>
+
+            <h3 className="text-2xl font-semibold text-[#102E35]">
+              No listings found
+            </h3>
+
+            <p className="mt-3 max-w-sm text-sm leading-6 text-gray-500">
+              We couldn't find anything matching your search. Try a different
+              keyword or explore all available listings.
             </p>
 
             <button
-              onClick={() => setFilter("All")}
-              className="mt-4 font-semibold text-[#1D5C63] underline"
+              type="button"
+              onClick={clearSearch}
+              className="mt-7 rounded-full bg-[#102E35] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#1D5C63]"
             >
-              View all listings
+              Explore all listings
             </button>
-          </div>
+          </motion.div>
         )}
 
-        {/* BOTTOM TEXT */}
+        {/* BOTTOM */}
 
         <div className="mt-14 flex flex-col items-center justify-center gap-4 text-center">
           <div className="h-px w-16 bg-[#D6BA78]" />

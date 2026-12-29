@@ -4,6 +4,7 @@ import type { FormEvent } from "react";
 import HeroSection from "./components/HeroSection";
 import DiscoverSection from "./components/DiscoverSection";
 import Listings from "./components/Listings";
+import Footer from "./components/Footer";
 
 import {
   ArrowRight,
@@ -49,9 +50,9 @@ function App() {
 
   const [searchVersion, setSearchVersion] = useState(0);
 
-  // ==========================================
-  // SERVICES
-  // ==========================================
+  // ========================================
+  // MARKETPLACE SERVICES
+  // ========================================
 
   const services = [
     {
@@ -92,9 +93,9 @@ function App() {
     },
   ];
 
-  // ==========================================
+  // ========================================
   // SCROLL FUNCTIONS
-  // ==========================================
+  // ========================================
 
   const scrollToListings = () => {
     document.getElementById("listings")?.scrollIntoView({
@@ -121,15 +122,16 @@ function App() {
     });
   };
 
-  // ==========================================
+  // ========================================
   // SEARCH FUNCTIONS
-  // ==========================================
+  // ========================================
 
   const handleSearch = (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
 
     setSubmittedSearch(searchInput.trim());
     setSubmittedCategory(selectedCategory);
+
     setSearchVersion((previous) => previous + 1);
     setMenuOpen(false);
 
@@ -160,9 +162,9 @@ function App() {
     scrollToListings();
   };
 
-  // ==========================================
+  // ========================================
   // NAVIGATION
-  // ==========================================
+  // ========================================
 
   const navigateTo = (item: NavigationItem) => {
     setActiveNav(item);
@@ -206,9 +208,9 @@ function App() {
     },
   ];
 
-  // ==========================================
+  // ========================================
   // WEBSITE
-  // ==========================================
+  // ========================================
 
   return (
     <div
@@ -338,7 +340,6 @@ function App() {
           >
             {navigationItems.map((item) => {
               const Icon = item.icon;
-
               const active = activeNav === item.label;
 
               return (
@@ -488,7 +489,6 @@ function App() {
 
             {navigationItems.map((item) => {
               const Icon = item.icon;
-
               const active = activeNav === item.label;
 
               return (
@@ -671,8 +671,6 @@ function App() {
             "
           >
             <div>
-              {/* EYEBROW */}
-
               <div className="flex items-center gap-3">
                 <span className="h-px w-10 bg-[#D6BA78]" />
 
@@ -686,8 +684,6 @@ function App() {
                   Explore our marketplace
                 </p>
               </div>
-
-              {/* TITLE */}
 
               <h2
                 className="
@@ -703,8 +699,6 @@ function App() {
                 <span className="text-white">?</span>
               </h2>
             </div>
-
-            {/* DESCRIPTION */}
 
             <p
               className="
@@ -1079,255 +1073,10 @@ function App() {
       </section>
 
       {/* ================================= */}
-      {/* PREMIUM FOOTER */}
+      {/* NEW PREMIUM TANA FOOTER */}
       {/* ================================= */}
 
-      <footer
-        className="
-          relative overflow-hidden
-          bg-[#102E35] text-white
-        "
-      >
-        {/* FOOTER GLOW */}
-
-        <div
-          aria-hidden="true"
-          className="
-            pointer-events-none
-            absolute -left-40 -top-40
-            h-112.5 w-112.5
-            rounded-full bg-[#D6BA78]/10
-            blur-[130px]
-          "
-        />
-
-        <div
-          className="
-            relative mx-auto grid
-            max-w-7xl gap-14
-            px-6 py-20
-            sm:grid-cols-2
-            lg:grid-cols-[1.4fr_1fr_1fr]
-          "
-        >
-          {/* BRAND */}
-
-          <div>
-            <button
-              type="button"
-              onClick={() => navigateTo("Home")}
-              className="group flex items-center gap-3"
-            >
-              <div
-                className="
-                  flex h-11 w-11
-                  items-center justify-center
-                  rounded-full
-                  border border-[#D6BA78]/50
-                  bg-[#D6BA78]/10
-                  text-[#D6BA78]
-                  transition-all duration-300
-                  group-hover:bg-[#D6BA78]
-                  group-hover:text-[#102E35]
-                "
-              >
-                <Building2 size={22} strokeWidth={1.7} />
-              </div>
-
-              <div className="flex items-baseline">
-                <span
-                  className="
-                    text-4xl font-black
-                    tracking-[-0.08em]
-                  "
-                >
-                  TANA
-                </span>
-
-                <span
-                  className="
-                    ml-0.5 text-4xl
-                    font-black text-[#D6BA78]
-                  "
-                >
-                  .
-                </span>
-              </div>
-            </button>
-
-            <p
-              className="
-                mt-6 max-w-xs
-                text-sm leading-relaxed
-                text-white/55
-              "
-            >
-              Find your place. Find your ride. Your local marketplace for houses
-              and cars in Bahir Dar, Ethiopia.
-            </p>
-
-            <div className="mt-7 flex items-center gap-2">
-              <span className="h-px w-8 bg-[#D6BA78]" />
-
-              <span
-                className="
-                  text-[10px] uppercase
-                  tracking-[0.2em]
-                  text-[#D6BA78]
-                "
-              >
-                Proudly local
-              </span>
-            </div>
-          </div>
-
-          {/* FOOTER LINKS */}
-
-          <div>
-            <h3
-              className="
-                text-sm font-semibold
-                uppercase tracking-[0.18em]
-                text-[#D6BA78]
-              "
-            >
-              Explore
-            </h3>
-
-            <div
-              className="
-                mt-7 flex flex-col
-                items-start gap-4
-                text-sm text-white/60
-              "
-            >
-              <button
-                type="button"
-                onClick={() => navigateTo("Home")}
-                className="transition hover:text-white"
-              >
-                Home
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigateTo("Houses")}
-                className="transition hover:text-white"
-              >
-                Houses
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigateTo("Cars")}
-                className="transition hover:text-white"
-              >
-                Cars
-              </button>
-
-              <button
-                type="button"
-                onClick={() => {
-                  setActiveNav("");
-                  openCategory("All");
-                }}
-                className="transition hover:text-white"
-              >
-                Featured Listings
-              </button>
-
-              <button
-                type="button"
-                onClick={() => navigateTo("About")}
-                className="transition hover:text-white"
-              >
-                About TANA
-              </button>
-            </div>
-          </div>
-
-          {/* MARKETPLACE */}
-
-          <div>
-            <h3
-              className="
-                text-sm font-semibold
-                uppercase tracking-[0.18em]
-                text-[#D6BA78]
-              "
-            >
-              Our Marketplace
-            </h3>
-
-            <div
-              className="
-                mt-7 flex items-start gap-3
-                text-sm leading-relaxed
-                text-white/60
-              "
-            >
-              <MapPin size={21} className="shrink-0 text-[#D6BA78]" />
-
-              <div>
-                <p className="font-semibold text-white">Bahir Dar</p>
-
-                <p className="mt-1">Ethiopia</p>
-              </div>
-            </div>
-
-            <div
-              className="
-                mt-8 rounded-2xl
-                border border-white/10
-                bg-white/5 p-5
-              "
-            >
-              <p
-                className="
-                  text-sm font-semibold
-                  text-white
-                "
-              >
-                One city.
-              </p>
-
-              <p
-                className="
-                  mt-1 text-sm
-                  text-[#D6BA78]
-                "
-              >
-                Endless possibilities.
-              </p>
-            </div>
-          </div>
-        </div>
-
-        {/* COPYRIGHT */}
-
-        <div className="relative border-t border-white/10">
-          <div
-            className="
-              mx-auto flex max-w-7xl
-              flex-col justify-between
-              gap-4 px-6 py-6
-              text-xs text-white/40
-              md:flex-row md:items-center
-            "
-          >
-            <p>
-              © {new Date().getFullYear()} TANA Marketplace. All rights
-              reserved.
-            </p>
-
-            <p className="flex items-center gap-2">
-              Made with
-              <Heart size={14} className="text-[#D6BA78]" />
-              for Bahir Dar, Ethiopia.
-            </p>
-          </div>
-        </div>
-      </footer>
+      <Footer />
     </div>
   );
 }

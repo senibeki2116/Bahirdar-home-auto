@@ -555,7 +555,7 @@ export default function Listings({
                   duration: 0.4,
                   delay: Math.min(index * 0.05, 0.3),
                 }}
-                className="group overflow-hidden rounded-[26px] border border-white/15 bg-[#102E35]/85 shadow-[0_15px_45px_rgba(0,0,0,0.25)] backdrop-blur-xl transition-all duration-300 hover:-translate-y-2 hover:border-[#D6BA78]/60 hover:bg-[#102E35]/95 hover:shadow-[0_25px_65px_rgba(0,0,0,0.40)]"
+                className="group overflow-hidden rounded-[26px] border border-white/20 bg-[#102E35]/30 shadow-[0_15px_45px_rgba(0,0,0,0.15)] backdrop-blur-md transition-all duration-500 hover:-translate-y-2 hover:border-[#D6BA78]/70 hover:bg-[#102E35]/50 hover:shadow-[0_25px_65px_rgba(0,0,0,0.35)]"
               >
                 {/* =================================
                     LISTING IMAGE
@@ -640,50 +640,50 @@ export default function Listings({
                       LISTING INFORMATION
                   ================================= */}
 
-                <div className="p-5 sm:p-6">
+                <div className="p-5">
                   {/* CATEGORY LABEL */}
 
                   <div className="mb-3 flex items-center gap-2">
                     <span className="h-px w-6 bg-[#D6BA78]" />
 
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#E6CB89]">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A58A50]">
                       {item.category === "House" ? "Property" : "Vehicle"}
                     </p>
                   </div>
 
                   {/* TITLE */}
 
-                  <h3 className="text-xl font-semibold leading-tight text-white">
+                  <h3 className="text-lg font-semibold leading-tight text-[#102E35] transition-colors duration-300 group-hover:text-[#1D5C63]">
                     {item.title}
                   </h3>
 
                   {/* LOCATION */}
 
-                  <div className="mt-3 flex items-center gap-2 text-sm text-[#E0E8E7]">
-                    <MapPin size={16} className="shrink-0 text-[#D6BA78]" />
+                  <div className="mt-3 flex items-center gap-2 text-sm text-[#748386]">
+                    <MapPin size={16} className="shrink-0 text-[#A58A50]" />
 
                     {item.location}
                   </div>
 
                   {/* DETAILS */}
 
-                  <p className="mt-4 min-h-12 text-sm leading-6 text-[#E0E8E7]">
+                  <p className="mt-4 min-h-12 text-sm leading-6 text-gray-500">
                     {item.details}
                   </p>
 
                   {/* DIVIDER */}
 
-                  <div className="my-5 h-px bg-linear-to-r from-[#D6BA78]/60 via-white/15 to-transparent" />
+                  <div className="my-5 h-px bg-linear-to-r from-[#D6BA78]/60 via-[#102E35]/10 to-transparent" />
 
                   {/* PRICE LABEL */}
 
-                  <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.15em] text-white/70">
+                  <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.15em] text-gray-400">
                     {item.type === "Sale" ? "Starting price" : "Rental price"}
                   </p>
 
                   {/* PRICE */}
 
-                  <p className="text-xl font-bold text-[#E5C985]">
+                  <p className="text-lg font-bold text-[#1D5C63]">
                     {item.priceLabel}
                   </p>
 
@@ -691,7 +691,7 @@ export default function Listings({
 
                   <Link
                     to={`/listing/${item.id}`}
-                    className="group/link mt-5 flex w-full items-center justify-between rounded-xl bg-[#D6BA78] px-4 py-3.5 text-sm font-semibold text-[#102E35] shadow-[0_8px_25px_rgba(214,186,120,0.20)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#F0D99C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-white"
+                    className="group/link mt-5 flex w-full items-center justify-between rounded-xl border border-white/25 bg-white/5 px-4 py-3.5 text-sm font-semibold text-white backdrop-blur-md transition-all duration-300 hover:border-[#D6BA78] hover:bg-[#D6BA78] hover:text-[#102E35]"
                   >
                     <span>View Details</span>
 

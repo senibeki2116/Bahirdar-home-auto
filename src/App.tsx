@@ -1,5 +1,4 @@
 import { useState } from "react";
-
 import type { FormEvent } from "react";
 
 import {
@@ -14,7 +13,9 @@ import {
   MapPin,
 } from "lucide-react";
 
-import Listings, { type FilterType } from "./components/Listings";
+import Listings, {
+  type FilterType,
+} from "./components/Listings";
 
 function App() {
   // ==========================================
@@ -25,11 +26,14 @@ function App() {
 
   const [searchInput, setSearchInput] = useState("");
 
-  const [selectedCategory, setSelectedCategory] = useState<FilterType>("All");
+  const [selectedCategory, setSelectedCategory] =
+    useState<FilterType>("All");
 
-  const [submittedSearch, setSubmittedSearch] = useState("");
+  const [submittedSearch, setSubmittedSearch] =
+    useState("");
 
-  const [submittedCategory, setSubmittedCategory] = useState<FilterType>("All");
+  const [submittedCategory, setSubmittedCategory] =
+    useState<FilterType>("All");
 
   const [searchVersion, setSearchVersion] = useState(0);
 
@@ -76,21 +80,24 @@ function App() {
   // ==========================================
 
   const scrollToListings = () => {
-    document.getElementById("listings")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
+    document
+      .getElementById("listings")
+      ?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
   };
 
   // ==========================================
-  // HERO SEARCH FUNCTION
+  // HERO SEARCH
   // ==========================================
 
-  const handleSearch = (event: FormEvent<HTMLFormElement>) => {
+  const handleSearch = (
+    event: FormEvent<HTMLFormElement>
+  ) => {
     event.preventDefault();
 
     setSubmittedSearch(searchInput.trim());
-
     setSubmittedCategory(selectedCategory);
 
     setSearchVersion((previous) => previous + 1);
@@ -101,16 +108,14 @@ function App() {
   };
 
   // ==========================================
-  // NAVIGATION FILTER FUNCTION
+  // NAVIGATION FILTER
   // ==========================================
 
   const openCategory = (category: FilterType) => {
     setSelectedCategory(category);
-
     setSubmittedCategory(category);
 
     setSearchInput("");
-
     setSubmittedSearch("");
 
     setSearchVersion((previous) => previous + 1);
@@ -121,16 +126,17 @@ function App() {
   };
 
   // ==========================================
-  // SERVICE SEARCH FUNCTION
+  // SERVICE SEARCH
   // ==========================================
 
-  const openService = (filter: FilterType, query: string) => {
+  const openService = (
+    filter: FilterType,
+    query: string
+  ) => {
     setSelectedCategory(filter);
-
     setSubmittedCategory(filter);
 
     setSearchInput(query);
-
     setSubmittedSearch(query);
 
     setSearchVersion((previous) => previous + 1);
@@ -158,13 +164,17 @@ function App() {
   // ==========================================
 
   return (
-    <div id="home" className="min-h-screen bg-[#F8F7F3]">
+    <div
+      id="home"
+      className="min-h-screen bg-[#F8F7F3]"
+    >
       {/* ======================================
           NAVBAR
       ====================================== */}
 
-      <header className="border-b border-gray-200 bg-[#F8F7F3]">
+      <header className="relative z-20 border-b border-gray-200 bg-[#F8F7F3]">
         <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
+
           {/* LOGO */}
 
           <a
@@ -179,6 +189,7 @@ function App() {
           {/* DESKTOP NAVIGATION */}
 
           <nav className="hidden items-center gap-9 text-sm font-medium text-[#102E35] md:flex">
+
             <button
               type="button"
               onClick={goHome}
@@ -203,7 +214,10 @@ function App() {
               Cars
             </button>
 
-            <a href="#about" className="transition hover:text-[#1D5C63]">
+            <a
+              href="#about"
+              className="transition hover:text-[#1D5C63]"
+            >
               About
             </a>
           </nav>
@@ -216,6 +230,7 @@ function App() {
             className="hidden items-center gap-2 rounded-full bg-[#102E35] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1D5C63] md:flex"
           >
             Explore Listings
+
             <ArrowUpRight size={16} />
           </button>
 
@@ -223,19 +238,26 @@ function App() {
 
           <button
             type="button"
-            aria-label={menuOpen ? "Close menu" : "Open menu"}
+            aria-label={
+              menuOpen ? "Close menu" : "Open menu"
+            }
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
             className="text-[#102E35] md:hidden"
           >
-            {menuOpen ? <X size={30} /> : <Menu size={30} />}
+            {menuOpen ? (
+              <X size={30} />
+            ) : (
+              <Menu size={30} />
+            )}
           </button>
         </div>
 
         {/* MOBILE NAVIGATION */}
 
         {menuOpen && (
-          <nav className="flex flex-col gap-5 border-t border-gray-200 px-6 py-6 text-[#102E35] md:hidden">
+          <nav className="flex flex-col gap-5 border-t border-gray-200 bg-[#F8F7F3] px-6 py-6 text-[#102E35] md:hidden">
+
             <button
               type="button"
               onClick={goHome}
@@ -280,45 +302,80 @@ function App() {
       </header>
 
       {/* ======================================
-          HERO SECTION
+          HERO SECTION - VIDEO BACKGROUND
       ====================================== */}
 
-      <section className="relative flex min-h-[85vh] items-center overflow-hidden bg-[#102E35]">
-        {/* BACKGROUND IMAGE */}
+      <section className="relative isolate flex min-h-[85vh] items-center overflow-hidden bg-[#102E35]">
+
+        {/* FALLBACK IMAGE */}
 
         <img
           src="/images/bahirdar.png"
-          alt="Beautiful Bahir Dar, Ethiopia"
-          className="absolute inset-0 h-full w-full object-cover"
+          alt=""
+          aria-hidden="true"
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
         />
 
-        {/* DARK GRADIENT */}
+        {/* BAHIR DAR BACKGROUND VIDEO */}
 
-        <div className="absolute inset-0 bg-linear-to-r from-[#102E35]/95 via-[#102E35]/70 to-[#102E35]/15" />
+        <video
+          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
+          autoPlay
+          loop
+          muted
+          playsInline
+          preload="auto"
+          aria-hidden="true"
+        >
+          <source
+            src="/video/bahirdar-video.mp4"
+            type="video/mp4"
+          />
+        </video>
+
+        {/* CINEMATIC DARK GRADIENT */}
+
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-r from-[#102E35]/90 via-[#102E35]/55 to-[#102E35]/10" />
+
+        {/* SUBTLE BOTTOM GRADIENT */}
+
+        <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-[#102E35]/40 via-transparent to-transparent" />
 
         {/* HERO CONTENT */}
 
         <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-24 md:py-32">
-          {/* LOCATION */}
+
+          {/* LOCATION BADGE */}
 
           <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-white backdrop-blur-md">
-            <MapPin size={16} className="text-[#D6BA78]" />
+
+            <MapPin
+              size={16}
+              className="text-[#D6BA78]"
+            />
+
             Bahir Dar, Ethiopia
           </div>
 
           {/* HEADLINE */}
 
           <h1 className="mt-8 text-5xl font-semibold leading-[1.05] tracking-tight text-white md:text-8xl">
+
             Find your place.
+
             <br />
-            <span className="text-[#D6BA78]">Find your ride.</span>
+
+            <span className="text-[#D6BA78]">
+              Find your ride.
+            </span>
           </h1>
 
           {/* DESCRIPTION */}
 
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-gray-200 md:text-xl">
-            Discover houses and cars for sale or rent in Bahir Dar. Your next
-            home and your next journey start here.
+          <p className="mt-8 max-w-xl text-lg leading-relaxed text-gray-100 md:text-xl">
+            Discover houses and cars for sale or rent
+            in Bahir Dar. Your next home and your next
+            journey start here.
           </p>
 
           {/* ==================================
@@ -327,17 +384,24 @@ function App() {
 
           <form
             onSubmit={handleSearch}
-            className="mt-10 w-full max-w-2xl rounded-2xl border border-white/20 bg-white p-3 shadow-2xl md:p-4"
+            className="mt-10 w-full max-w-2xl rounded-2xl border border-white/30 bg-white p-3 shadow-2xl md:p-4"
           >
+
             {/* SEARCH INPUT */}
 
             <div className="flex items-center gap-3 px-3">
-              <Search size={23} className="shrink-0 text-[#A58A50]" />
+
+              <Search
+                size={23}
+                className="shrink-0 text-[#A58A50]"
+              />
 
               <input
                 type="search"
                 value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
+                onChange={(event) =>
+                  setSearchInput(event.target.value)
+                }
                 placeholder="Search for a house, apartment or car..."
                 aria-label="Search listings"
                 className="w-full bg-transparent py-4 text-sm text-[#102E35] outline-none placeholder:text-gray-400 md:text-base"
@@ -351,14 +415,21 @@ function App() {
             {/* CATEGORY AND SEARCH BUTTON */}
 
             <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+
               {/* CATEGORY BUTTONS */}
 
               <div className="flex flex-wrap gap-2">
-                {(["All", "House", "Car"] as FilterType[]).map((category) => (
+
+                {(
+                  ["All", "House", "Car"] as FilterType[]
+                ).map((category) => (
+
                   <button
                     key={category}
                     type="button"
-                    onClick={() => setSelectedCategory(category)}
+                    onClick={() =>
+                      setSelectedCategory(category)
+                    }
                     className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all duration-300 md:px-5 md:text-sm ${
                       selectedCategory === category
                         ? "bg-[#102E35] text-white"
@@ -380,8 +451,11 @@ function App() {
                 type="submit"
                 className="flex items-center justify-center gap-2 rounded-xl bg-[#D6BA78] px-7 py-3 text-sm font-bold text-[#102E35] transition-all duration-300 hover:bg-[#C5A65F] active:scale-95"
               >
+
                 <Search size={19} />
+
                 Search Listings
+
                 <ArrowRight size={17} />
               </button>
             </div>
@@ -389,18 +463,27 @@ function App() {
 
           {/* SMALL TEXT */}
 
-          <div className="mt-8 flex items-center gap-2 text-sm text-gray-200">
+          <div className="mt-8 flex items-center gap-2 text-sm text-gray-100">
+
             <span className="h-2 w-2 rounded-full bg-[#D6BA78]" />
+
             Built for the people of Bahir Dar.
           </div>
         </div>
 
-        {/* IMAGE LABEL */}
+        {/* CINEMATIC IMAGE LABEL */}
 
-        <div className="absolute bottom-8 right-10 z-10 hidden text-sm text-white md:block">
-          <p className="text-lg font-semibold tracking-widest">BAHIR DAR</p>
+        <div className="absolute bottom-8 right-10 z-10 hidden text-right text-sm text-white md:block">
 
-          <p className="text-gray-200">The beauty of Ethiopia.</p>
+          <div className="mb-3 ml-auto h-px w-16 bg-[#D6BA78]" />
+
+          <p className="text-lg font-semibold tracking-[0.25em]">
+            BAHIR DAR
+          </p>
+
+          <p className="mt-1 text-gray-200">
+            The beauty of Ethiopia.
+          </p>
         </div>
       </section>
 
@@ -408,8 +491,12 @@ function App() {
           SERVICES SECTION
       ====================================== */}
 
-      <section id="services" className="bg-white py-24">
+      <section
+        id="services"
+        className="bg-white py-24"
+      >
         <div className="mx-auto max-w-7xl px-6">
+
           {/* SECTION HEADING */}
 
           <p className="text-sm font-semibold uppercase tracking-widest text-[#1D5C63]">
@@ -421,26 +508,36 @@ function App() {
           </h2>
 
           <p className="mt-5 max-w-xl text-gray-500">
-            Whether you are searching for your next home or your next car,
-            everything starts here in Bahir Dar.
+            Whether you are searching for your next
+            home or your next car, everything starts
+            here in Bahir Dar.
           </p>
 
           {/* SERVICE CARDS */}
 
           <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+
             {services.map((service) => {
+
               const Icon = service.icon;
 
               return (
                 <button
                   key={service.title}
                   type="button"
-                  onClick={() => openService(service.filter, service.query)}
+                  onClick={() =>
+                    openService(
+                      service.filter,
+                      service.query
+                    )
+                  }
                   className="group rounded-2xl border border-gray-200 p-7 text-left text-[#102E35] transition-all duration-300 hover:-translate-y-2 hover:bg-[#102E35] hover:text-white hover:shadow-xl"
                 >
+
                   {/* ICON */}
 
                   <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#E9EFEB] text-[#1D5C63] transition group-hover:bg-[#D6BA78] group-hover:text-[#102E35]">
+
                     <Icon size={28} />
                   </div>
 
@@ -483,8 +580,12 @@ function App() {
           ABOUT SECTION
       ====================================== */}
 
-      <section id="about" className="bg-[#E9EFEB] py-24">
+      <section
+        id="about"
+        className="bg-[#E9EFEB] py-24"
+      >
         <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 md:grid-cols-2">
+
           {/* LEFT SIDE */}
 
           <div>
@@ -494,9 +595,14 @@ function App() {
 
             <h2 className="mt-5 text-4xl font-semibold leading-tight text-[#102E35] md:text-6xl">
               Made for
+
               <br />
+
               Bahir Dar
-              <span className="text-[#1D5C63]">.</span>
+
+              <span className="text-[#1D5C63]">
+                .
+              </span>
             </h2>
           </div>
 
@@ -504,9 +610,11 @@ function App() {
 
           <div>
             <p className="text-lg leading-relaxed text-gray-600">
-              TANA brings houses and cars together in one simple marketplace
-              dedicated to Bahir Dar. Discover properties, find your next ride,
-              and connect with local opportunities.
+              TANA brings houses and cars together in
+              one simple marketplace dedicated to
+              Bahir Dar. Discover properties, find your
+              next ride, and connect with local
+              opportunities.
             </p>
 
             <button
@@ -515,6 +623,7 @@ function App() {
               className="mt-8 inline-flex items-center gap-3 font-semibold text-[#102E35] transition hover:text-[#1D5C63]"
             >
               Explore listings
+
               <ArrowRight size={20} />
             </button>
           </div>
@@ -526,27 +635,38 @@ function App() {
       ====================================== */}
 
       <footer className="bg-[#102E35] text-white">
+
         <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-3">
+
           {/* BRAND */}
 
           <div>
-            <a href="#home" className="text-3xl font-black tracking-tight">
+            <a
+              href="#home"
+              className="text-3xl font-black tracking-tight"
+            >
               TANA
-              <span className="text-[#D6BA78]">.</span>
+              <span className="text-[#D6BA78]">
+                .
+              </span>
             </a>
 
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-gray-300">
-              Find your place. Find your ride. Your local marketplace for houses
-              and cars in Bahir Dar, Ethiopia.
+              Find your place. Find your ride. Your
+              local marketplace for houses and cars in
+              Bahir Dar, Ethiopia.
             </p>
           </div>
 
           {/* QUICK LINKS */}
 
           <div>
-            <h3 className="text-lg font-semibold">Explore</h3>
+            <h3 className="text-lg font-semibold">
+              Explore
+            </h3>
 
             <div className="mt-5 flex flex-col gap-3 text-sm text-gray-300">
+
               <button
                 type="button"
                 onClick={goHome}
@@ -555,7 +675,10 @@ function App() {
                 Home
               </button>
 
-              <a href="#services" className="transition hover:text-white">
+              <a
+                href="#services"
+                className="transition hover:text-white"
+              >
                 Houses &amp; Cars
               </a>
 
@@ -567,7 +690,10 @@ function App() {
                 Featured Listings
               </button>
 
-              <a href="#about" className="transition hover:text-white">
+              <a
+                href="#about"
+                className="transition hover:text-white"
+              >
                 About TANA
               </a>
             </div>
@@ -576,10 +702,17 @@ function App() {
           {/* LOCATION */}
 
           <div>
-            <h3 className="text-lg font-semibold">Our Marketplace</h3>
+            <h3 className="text-lg font-semibold">
+              Our Marketplace
+            </h3>
 
             <p className="mt-5 flex items-center gap-2 text-sm text-gray-300">
-              <MapPin size={18} className="text-[#D6BA78]" />
+
+              <MapPin
+                size={18}
+                className="text-[#D6BA78]"
+              />
+
               Bahir Dar, Ethiopia
             </p>
           </div>
@@ -588,13 +721,17 @@ function App() {
         {/* COPYRIGHT */}
 
         <div className="border-t border-white/10">
+
           <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-6 py-6 text-sm text-gray-400 md:flex-row">
+
             <p>
-              © {new Date().getFullYear()} TANA Marketplace. All rights
-              reserved.
+              © {new Date().getFullYear()} TANA
+              Marketplace. All rights reserved.
             </p>
 
-            <p>Built for Bahir Dar, Ethiopia.</p>
+            <p>
+              Built for Bahir Dar, Ethiopia.
+            </p>
           </div>
         </div>
       </footer>

@@ -14,13 +14,11 @@ import {
   Sparkles,
 } from "lucide-react";
 
-import type { FilterType } from "./Listings";
-
 // ==========================================
 // TYPES — FIXED TYPESCRIPT ERROR
 // ==========================================
 
-type Category = FilterType;
+type Category = "All" | "House" | "Car";
 
 interface HeroSectionProps {
   searchInput: string;

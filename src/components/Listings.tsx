@@ -1,7 +1,9 @@
 import { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
+
 import {
   ArrowRight,
+  ArrowUpRight,
   MapPin,
   House,
   CarFront,
@@ -11,10 +13,16 @@ import {
   SearchX,
   RotateCcw,
   SlidersHorizontal,
+  Sparkles,
 } from "lucide-react";
+
 import { motion, AnimatePresence } from "framer-motion";
 
 import { getListings } from "../data/listings";
+
+// ==========================================
+// TYPES
+// ==========================================
 
 export type FilterType = "All" | "House" | "Car" | "Sale" | "Rent";
 
@@ -24,7 +32,15 @@ interface ListingsProps {
   searchVersion?: number;
 }
 
+// ==========================================
+// FILTERS
+// ==========================================
+
 const filters: FilterType[] = ["All", "House", "Car", "Sale", "Rent"];
+
+// ==========================================
+// MAIN COMPONENT
+// ==========================================
 
 export default function Listings({
   searchQuery = "",
@@ -134,117 +150,348 @@ export default function Listings({
   const hasActiveFilters = filter !== "All" || localSearch.trim().length > 0;
 
   // ==========================================
-  // UI
+  // FILTER ICONS
+  // ==========================================
+
+  const getFilterIcon = (item: FilterType) => {
+    switch (item) {
+      case "All":
+        return <LayoutGrid size={17} />;
+
+      case "House":
+        return <House size={17} />;
+
+      case "Car":
+        return <CarFront size={17} />;
+
+      case "Sale":
+        return <ArrowUpRight size={17} />;
+
+      case "Rent":
+        return <Sparkles size={17} />;
+
+      default:
+        return null;
+    }
+  };
+
+  // ==========================================
+  // WEBSITE UI
   // ==========================================
 
   return (
     <section
       id="listings"
-      className="bg-[#F8F7F3] px-6 py-24 md:px-12 md:py-32 lg:px-20"
+      className="relative isolate overflow-hidden bg-[#0B2429] px-6 py-24 md:px-12 md:py-32 lg:px-20"
     >
-      <div className="mx-auto max-w-7xl">
+      {/* ======================================
+          CINEMATIC VIDEO BACKGROUND
+      ======================================= */}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-20"
+      >
+        <div className="sticky top-0 h-screen min-h-150 w-full overflow-hidden">
+          {/* FALLBACK IMAGE */}
+
+          <img
+            src="/images/bahirdar.png"
+            alt=""
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+
+          {/* BAHIR DAR SECOND VIDEO */}
+
+          <video
+            autoPlay
+            loop
+            muted
+            playsInline
+            preload="metadata"
+            poster="/images/bahirdar.png"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          >
+            <source src="/video/bahirdar2.MOV" type="video/quicktime" />
+          </video>
+        </div>
+      </div>
+
+      {/* ======================================
+          CINEMATIC TRANSPARENT OVERLAYS
+      ======================================= */}
+
+      {/* DARK GREEN OVERLAY */}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-[#071D22]/65"
+      />
+
+      {/* PREMIUM GRADIENT */}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-b from-[#071D22]/90 via-[#102E35]/45 to-[#071D22]/95"
+      />
+
+      {/* SIDE SHADOW */}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute inset-0 -z-10 bg-linear-to-r from-[#071D22]/45 via-transparent to-[#071D22]/25"
+      />
+
+      {/* SUBTLE GOLD LIGHT */}
+
+      <div
+        aria-hidden="true"
+        className="pointer-events-none absolute -left-32 top-20 -z-10 h-100 w-100 rounded-full bg-[#D6BA78]/10 blur-[150px]"
+      />
+
+      {/* ======================================
+          MAIN CONTENT
+      ======================================= */}
+
+      <div className="relative z-10 mx-auto max-w-7xl">
         {/* ======================================
-            UNIQUE SECTION HEADER
+            PREMIUM SECTION HEADER
         ======================================= */}
 
-        <div className="mb-12 flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
-          <div>
-            <div className="mb-5 flex items-center gap-3">
-              <span className="h-px w-12 bg-[#D6BA78]" />
+        <div className="mb-14 grid items-end gap-10 lg:grid-cols-[1fr_auto]">
+          {/* LEFT SIDE */}
 
-              <span className="text-xs font-semibold uppercase tracking-[0.3em] text-[#A58A50]">
+          <motion.div
+            initial={{
+              opacity: 0,
+              y: 35,
+            }}
+            whileInView={{
+              opacity: 1,
+              y: 0,
+            }}
+            viewport={{
+              once: true,
+              amount: 0.2,
+            }}
+            transition={{
+              duration: 0.8,
+            }}
+          >
+            {/* SMALL PREMIUM LABEL */}
+
+            <div className="mb-7 inline-flex items-center gap-3 rounded-full border border-white/20 bg-white/10 px-4 py-2 backdrop-blur-xl">
+              <span className="relative flex h-2.5 w-2.5">
+                <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#D6BA78] opacity-60" />
+
+                <span className="relative inline-flex h-2.5 w-2.5 rounded-full bg-[#D6BA78]" />
+              </span>
+
+              <span className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#F2DFAD] sm:text-xs">
                 Explore the marketplace
               </span>
             </div>
 
-            <h2 className="text-4xl font-semibold leading-[1.15] tracking-tight text-[#102E35] md:text-6xl">
+            {/* MAIN HEADING */}
+
+            <h2 className="text-[52px] font-semibold leading-[0.95] tracking-[-0.06em] text-white sm:text-7xl md:text-8xl lg:text-[100px]">
               Featured
               <br />
-              <span className="font-serif font-normal italic text-[#1D5C63]">
+              <span className="bg-linear-to-r from-[#F8E8B8] via-[#D6BA78] to-[#B18B43] bg-clip-text font-serif font-normal italic text-transparent">
                 listings.
               </span>
             </h2>
 
-            <p className="mt-6 max-w-lg text-sm leading-7 text-gray-500 md:text-base">
+            {/* GOLD LINE */}
+
+            <div className="mt-8 flex items-center gap-3">
+              <span className="h-px w-20 bg-linear-to-r from-[#D6BA78] to-transparent" />
+
+              <Sparkles size={17} className="text-[#D6BA78]" />
+            </div>
+
+            {/* DESCRIPTION */}
+
+            <p className="mt-6 max-w-xl text-base leading-8 text-white/75 md:text-lg">
               Explore houses and cars available for sale or rent in Bahir Dar.
               Your next opportunity is waiting.
             </p>
-          </div>
+          </motion.div>
 
-          {/* MARKETPLACE LOCATION */}
+          {/* RIGHT SIDE LOCATION */}
 
-          <div className="flex w-fit items-center gap-3 rounded-full border border-[#102E35]/10 bg-white px-5 py-3 text-sm text-[#102E35] shadow-sm">
-            <span className="flex h-8 w-8 items-center justify-center rounded-full bg-[#D6BA78]/20">
-              <MapPin size={17} className="text-[#A58A50]" />
-            </span>
-            Bahir Dar, Ethiopia
-          </div>
-        </div>
-
-        {/* ======================================
-            SEARCH BAR
-        ======================================= */}
-
-        <div className="mb-8 flex flex-col gap-3 rounded-2xl border border-[#102E35]/10 bg-white p-3 shadow-sm sm:flex-row">
-          <div className="flex flex-1 items-center gap-3 px-3">
-            <Search size={22} className="shrink-0 text-[#A58A50]" />
-
-            <input
-              type="search"
-              value={localSearch}
-              onChange={(event) => setLocalSearch(event.target.value)}
-              placeholder="Search houses, apartments, cars..."
-              className="w-full bg-transparent py-4 text-sm text-[#102E35] outline-none placeholder:text-gray-400"
-            />
-          </div>
-
-          <button
-            type="button"
-            onClick={clearSearch}
-            className="flex items-center justify-center gap-2 rounded-xl bg-[#102E35] px-6 py-4 text-sm font-semibold text-white transition-all duration-300 hover:bg-[#1D5C63]"
+          <motion.div
+            initial={{
+              opacity: 0,
+              x: 30,
+            }}
+            whileInView={{
+              opacity: 1,
+              x: 0,
+            }}
+            viewport={{ once: true }}
+            transition={{
+              delay: 0.2,
+              duration: 0.8,
+            }}
+            className="flex flex-col gap-5 lg:items-end"
           >
-            <RotateCcw size={17} />
-            Clear Search
-          </button>
+            {/* LOCATION GLASS CARD */}
+
+            <div className="flex w-fit items-center gap-4 rounded-2xl border border-white/25 bg-white/10 px-5 py-4 shadow-xl backdrop-blur-xl">
+              <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#D6BA78]/40 bg-[#D6BA78]/15">
+                <MapPin size={22} className="text-[#E6CB89]" />
+              </div>
+
+              <div>
+                <p className="text-[10px] uppercase tracking-[0.22em] text-[#D6BA78]">
+                  Your local marketplace
+                </p>
+
+                <p className="mt-1 text-sm font-medium text-white">
+                  Bahir Dar, Ethiopia
+                </p>
+              </div>
+            </div>
+
+            {/* DECORATIVE TEXT */}
+
+            <p className="hidden text-xs uppercase tracking-[0.28em] text-white/45 lg:block">
+              One city. Endless possibilities.
+            </p>
+          </motion.div>
         </div>
 
         {/* ======================================
-            FILTERS
+            PREMIUM GLASS SEARCH PANEL
         ======================================= */}
 
-        <div className="mb-10 flex flex-wrap items-center gap-3">
-          <div className="mr-2 flex items-center gap-2 text-sm font-medium text-[#102E35]">
-            <SlidersHorizontal size={18} />
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: 25,
+          }}
+          whileInView={{
+            opacity: 1,
+            y: 0,
+          }}
+          viewport={{ once: true }}
+          transition={{
+            duration: 0.7,
+          }}
+          className="mb-8"
+        >
+          {/* SEARCH LABEL */}
+
+          <div className="mb-3 flex items-center gap-2">
+            <Search size={16} className="text-[#D6BA78]" />
+
+            <span className="text-xs font-medium uppercase tracking-[0.15em] text-white/70">
+              Find your next opportunity
+            </span>
+          </div>
+
+          {/* TRANSPARENT SEARCH BAR */}
+
+          <div className="flex flex-col gap-3 rounded-[22px] border border-white/30 bg-[#102E35]/40 p-3 shadow-[0_15px_50px_rgba(0,0,0,0.20)] backdrop-blur-2xl sm:flex-row sm:items-center">
+            {/* SEARCH INPUT */}
+
+            <div className="flex flex-1 items-center gap-4 px-3">
+              <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-[#D6BA78]/30 bg-[#D6BA78]/15">
+                <Search
+                  size={22}
+                  className="text-[#E6CB89]"
+                  strokeWidth={1.8}
+                />
+              </div>
+
+              <div className="w-full">
+                <label
+                  htmlFor="listing-search"
+                  className="mb-1 block text-[10px] font-medium uppercase tracking-[0.18em] text-white/45"
+                >
+                  Search marketplace
+                </label>
+
+                <input
+                  id="listing-search"
+                  type="search"
+                  value={localSearch}
+                  onChange={(event) => setLocalSearch(event.target.value)}
+                  placeholder="Search houses, apartments, cars..."
+                  className="w-full bg-transparent py-2 text-sm text-white outline-none placeholder:text-white/45 md:text-base"
+                />
+              </div>
+            </div>
+
+            {/* CLEAR SEARCH BUTTON */}
+
+            <button
+              type="button"
+              onClick={clearSearch}
+              className="group flex items-center justify-center gap-3 rounded-xl bg-[#D6BA78] px-7 py-4 text-sm font-bold text-[#102E35] shadow-[0_8px_25px_rgba(214,186,120,0.25)] transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#F0D99C] active:scale-95"
+            >
+              <RotateCcw
+                size={18}
+                className="transition-transform duration-500 group-hover:-rotate-45"
+              />
+              Clear Search
+              <ArrowRight
+                size={17}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
+            </button>
+          </div>
+        </motion.div>
+
+        {/* ======================================
+            PREMIUM FILTERS
+        ======================================= */}
+
+        <div className="mb-10 flex flex-wrap items-center gap-2.5 sm:gap-3">
+          {/* FILTER LABEL */}
+
+          <div className="mr-2 flex items-center gap-2 text-sm font-medium text-white/80">
+            <SlidersHorizontal size={19} className="text-[#D6BA78]" />
 
             <span className="hidden sm:inline">Filters:</span>
           </div>
 
-          {filters.map((item) => (
-            <button
-              key={item}
-              type="button"
-              onClick={() => setFilter(item)}
-              aria-pressed={filter === item}
-              className={`flex items-center gap-2 rounded-full px-5 py-3 text-sm font-medium transition-all duration-300 ${
-                filter === item
-                  ? "bg-[#102E35] text-white shadow-lg"
-                  : "border border-[#102E35]/10 bg-white text-[#102E35] hover:border-[#D6BA78] hover:bg-[#D6BA78]/20"
-              }`}
-            >
-              {item === "All" && <LayoutGrid size={16} />}
+          {/* FILTER BUTTONS */}
 
-              {item === "House" && <House size={16} />}
+          {filters.map((item) => {
+            const active = filter === item;
 
-              {item === "Car" && <CarFront size={16} />}
+            return (
+              <button
+                key={item}
+                type="button"
+                onClick={() => setFilter(item)}
+                aria-pressed={active}
+                className={`flex items-center gap-2 rounded-full border px-4 py-2.5 text-xs font-semibold transition-all duration-300 sm:px-5 sm:py-3 sm:text-sm ${
+                  active
+                    ? "border-[#D6BA78] bg-[#D6BA78] text-[#102E35] shadow-[0_5px_20px_rgba(214,186,120,0.30)]"
+                    : "border-white/25 bg-white/10 text-white/85 backdrop-blur-xl hover:-translate-y-0.5 hover:border-[#D6BA78] hover:bg-[#D6BA78]/20 hover:text-[#F2DFAD]"
+                }`}
+              >
+                {getFilterIcon(item)}
 
-              {item}
-            </button>
-          ))}
+                {item}
+              </button>
+            );
+          })}
 
-          <span className="ml-auto rounded-full bg-[#102E35]/5 px-4 py-2 text-sm font-medium text-[#647477]">
-            {filteredListings.length}{" "}
+          {/* LISTING COUNTER */}
+
+          <div className="ml-auto flex items-center gap-2 rounded-full border border-white/20 bg-[#102E35]/40 px-4 py-2.5 text-sm font-medium text-white backdrop-blur-xl">
+            <span className="h-2 w-2 rounded-full bg-[#D6BA78]" />
+
+            <span className="font-bold text-[#E6CB89]">
+              {filteredListings.length}
+            </span>
+
             {filteredListings.length === 1 ? "listing" : "listings"}
-          </span>
+          </div>
         </div>
 
         {/* ======================================
@@ -252,8 +499,18 @@ export default function Listings({
         ======================================= */}
 
         {hasActiveFilters && (
-          <div className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-xl bg-[#D6BA78]/15 px-5 py-4">
-            <p className="text-sm text-[#102E35]">
+          <motion.div
+            initial={{
+              opacity: 0,
+              y: -10,
+            }}
+            animate={{
+              opacity: 1,
+              y: 0,
+            }}
+            className="mb-8 flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-[#D6BA78]/30 bg-[#D6BA78]/15 px-5 py-4 backdrop-blur-xl"
+          >
+            <p className="text-sm text-white">
               {localSearch.trim()
                 ? `Showing results for "${localSearch}"`
                 : `Showing ${filter.toLowerCase()} listings`}
@@ -262,11 +519,11 @@ export default function Listings({
             <button
               type="button"
               onClick={clearSearch}
-              className="text-sm font-semibold text-[#1D5C63] underline transition hover:text-[#102E35]"
+              className="text-sm font-semibold text-[#E6CB89] underline underline-offset-4 transition hover:text-white"
             >
               Reset results
             </button>
-          </div>
+          </motion.div>
         )}
 
         {/* ======================================
@@ -275,7 +532,7 @@ export default function Listings({
 
         <motion.div
           layout
-          className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-4"
+          className="grid grid-cols-1 gap-7 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4"
         >
           <AnimatePresence mode="popLayout">
             {filteredListings.map((item, index) => (
@@ -284,7 +541,7 @@ export default function Listings({
                 layout
                 initial={{
                   opacity: 0,
-                  y: 25,
+                  y: 30,
                 }}
                 animate={{
                   opacity: 1,
@@ -295,12 +552,14 @@ export default function Listings({
                   scale: 0.95,
                 }}
                 transition={{
-                  duration: 0.35,
+                  duration: 0.4,
                   delay: Math.min(index * 0.05, 0.3),
                 }}
-                className="group overflow-hidden rounded-2xl border border-[#102E35]/5 bg-white shadow-sm transition-shadow duration-500 hover:shadow-2xl"
+                className="group overflow-hidden rounded-[22px] border border-white/40 bg-[#F8F7F3]/95 shadow-[0_12px_35px_rgba(0,0,0,0.18)] backdrop-blur-xl transition-all duration-500 hover:-translate-y-2 hover:border-[#D6BA78] hover:bg-white hover:shadow-[0_25px_60px_rgba(0,0,0,0.35)]"
               >
-                {/* LISTING IMAGE */}
+                {/* =================================
+                      LISTING IMAGE
+                  ================================= */}
 
                 <div className="relative h-60 overflow-hidden bg-[#102E35]/10">
                   <img
@@ -323,16 +582,26 @@ export default function Listings({
 
                   {/* IMAGE OVERLAY */}
 
-                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-black/10" />
+                  <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/40 via-transparent to-black/15" />
 
                   {/* CATEGORY BADGES */}
 
                   <div className="absolute left-4 top-4 flex flex-col gap-2">
-                    <span className="w-fit rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#102E35] shadow-sm">
+                    {/* HOUSE OR CAR */}
+
+                    <span className="flex w-fit items-center gap-1.5 rounded-full bg-white/95 px-3 py-1.5 text-xs font-semibold text-[#102E35] shadow-md backdrop-blur">
+                      {item.category === "House" ? (
+                        <House size={13} />
+                      ) : (
+                        <CarFront size={13} />
+                      )}
+
                       {item.category}
                     </span>
 
-                    <span className="w-fit rounded-full bg-[#D6BA78] px-3 py-1.5 text-xs font-semibold text-[#102E35] shadow-sm">
+                    {/* SALE OR RENT */}
+
+                    <span className="w-fit rounded-full bg-[#D6BA78] px-3 py-1.5 text-xs font-semibold text-[#102E35] shadow-md">
                       For {item.type}
                     </span>
                   </div>
@@ -348,7 +617,7 @@ export default function Listings({
                         : "Add to favorites"
                     }
                     aria-pressed={favorites.includes(item.id)}
-                    className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/90 text-[#102E35] shadow-md backdrop-blur transition-all duration-300 hover:scale-110"
+                    className="absolute right-4 top-4 flex h-11 w-11 items-center justify-center rounded-full bg-white/95 text-[#102E35] shadow-md backdrop-blur transition-all duration-300 hover:scale-110 hover:bg-white"
                   >
                     <Heart
                       size={20}
@@ -359,30 +628,58 @@ export default function Listings({
                       }
                     />
                   </button>
+
+                  {/* DECORATIVE NUMBER */}
+
+                  <div className="absolute bottom-4 right-4 rounded-full border border-white/30 bg-black/25 px-3 py-1 text-[10px] font-medium tracking-[0.15em] text-white backdrop-blur">
+                    {String(index + 1).padStart(2, "0")}
+                  </div>
                 </div>
 
-                {/* LISTING INFORMATION */}
+                {/* =================================
+                      LISTING INFORMATION
+                  ================================= */}
 
                 <div className="p-5">
-                  <p className="mb-2 text-xs font-medium uppercase tracking-[0.15em] text-[#A58A50]">
-                    {item.category === "House" ? "Property" : "Vehicle"}
-                  </p>
+                  {/* CATEGORY LABEL */}
 
-                  <h3 className="text-lg font-semibold text-[#102E35]">
+                  <div className="mb-3 flex items-center gap-2">
+                    <span className="h-px w-6 bg-[#D6BA78]" />
+
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.18em] text-[#A58A50]">
+                      {item.category === "House" ? "Property" : "Vehicle"}
+                    </p>
+                  </div>
+
+                  {/* TITLE */}
+
+                  <h3 className="text-lg font-semibold leading-tight text-[#102E35] transition-colors duration-300 group-hover:text-[#1D5C63]">
                     {item.title}
                   </h3>
 
-                  <div className="mt-2 flex items-center gap-1.5 text-sm text-gray-400">
-                    <MapPin size={15} className="shrink-0" />
+                  {/* LOCATION */}
+
+                  <div className="mt-3 flex items-center gap-2 text-sm text-[#748386]">
+                    <MapPin size={16} className="shrink-0 text-[#A58A50]" />
 
                     {item.location}
                   </div>
 
-                  <p className="mt-4 min-h-10 text-sm leading-6 text-gray-500">
+                  {/* DETAILS */}
+
+                  <p className="mt-4 min-h-12 text-sm leading-6 text-gray-500">
                     {item.details}
                   </p>
 
-                  <div className="my-5 h-px bg-gray-100" />
+                  {/* DIVIDER */}
+
+                  <div className="my-5 h-px bg-linear-to-r from-[#D6BA78]/60 via-[#102E35]/10 to-transparent" />
+
+                  {/* PRICE LABEL */}
+
+                  <p className="mb-1 text-[10px] font-medium uppercase tracking-[0.15em] text-gray-400">
+                    {item.type === "Sale" ? "Starting price" : "Rental price"}
+                  </p>
 
                   {/* PRICE */}
 
@@ -390,14 +687,18 @@ export default function Listings({
                     {item.priceLabel}
                   </p>
 
-                  {/* DETAILS LINK */}
+                  {/* DETAILS BUTTON */}
 
                   <Link
                     to={`/listing/${item.id}`}
-                    className="mt-5 flex w-full items-center justify-between rounded-xl bg-[#F8F7F3] px-4 py-3.5 text-sm font-semibold text-[#102E35] transition-all duration-300 hover:bg-[#102E35] hover:text-white"
+                    className="group/link mt-5 flex w-full items-center justify-between rounded-xl border border-[#102E35]/10 bg-[#102E35] px-4 py-3.5 text-sm font-semibold text-white transition-all duration-300 hover:border-[#D6BA78] hover:bg-[#D6BA78] hover:text-[#102E35]"
                   >
-                    View Details
-                    <ArrowRight size={18} />
+                    <span>View Details</span>
+
+                    <ArrowRight
+                      size={19}
+                      className="transition-transform duration-300 group-hover/link:translate-x-1"
+                    />
                   </Link>
                 </div>
               </motion.article>
@@ -413,48 +714,90 @@ export default function Listings({
           <motion.div
             initial={{
               opacity: 0,
-              y: 15,
+              y: 20,
             }}
             animate={{
               opacity: 1,
               y: 0,
             }}
-            className="flex flex-col items-center rounded-3xl border border-dashed border-[#102E35]/20 bg-white px-6 py-20 text-center"
+            className="flex flex-col items-center rounded-[30px] border border-dashed border-white/30 bg-[#102E35]/45 px-6 py-20 text-center shadow-2xl backdrop-blur-2xl"
           >
-            <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#D6BA78]/20">
-              <SearchX size={36} className="text-[#A58A50]" />
+            {/* ICON */}
+
+            <div className="mb-6 flex h-24 w-24 items-center justify-center rounded-full border border-[#D6BA78]/40 bg-[#D6BA78]/15">
+              <SearchX size={42} className="text-[#D6BA78]" strokeWidth={1.5} />
             </div>
 
-            <h3 className="text-2xl font-semibold text-[#102E35]">
-              No listings found
+            {/* TITLE */}
+
+            <h3 className="text-3xl font-semibold text-white">
+              No listings found.
             </h3>
 
-            <p className="mt-3 max-w-sm text-sm leading-6 text-gray-500">
+            {/* DESCRIPTION */}
+
+            <p className="mt-4 max-w-sm text-sm leading-7 text-white/65">
               We couldn't find anything matching your search. Try another
               keyword or explore all available listings.
             </p>
 
+            {/* BUTTON */}
+
             <button
               type="button"
               onClick={clearSearch}
-              className="mt-7 rounded-full bg-[#102E35] px-7 py-3 text-sm font-semibold text-white transition hover:bg-[#1D5C63]"
+              className="group mt-8 flex items-center gap-3 rounded-full bg-[#D6BA78] px-8 py-4 text-sm font-bold text-[#102E35] transition-all duration-300 hover:-translate-y-1 hover:bg-[#F0D99C] hover:shadow-xl"
             >
               Explore all listings
+              <ArrowRight
+                size={19}
+                className="transition-transform duration-300 group-hover:translate-x-1"
+              />
             </button>
           </motion.div>
         )}
 
         {/* ======================================
-            SECTION ENDING
+            PREMIUM SECTION ENDING
         ======================================= */}
 
-        <div className="mt-16 flex flex-col items-center justify-center gap-4 text-center">
-          <div className="h-px w-16 bg-[#D6BA78]" />
+        <motion.div
+          initial={{
+            opacity: 0,
+            y: 20,
+          }}
+          whileInView={{
+            opacity: 1,
+            y: 0,
+          }}
+          viewport={{ once: true }}
+          transition={{
+            duration: 0.8,
+          }}
+          className="mt-24 flex flex-col items-center justify-center text-center"
+        >
+          {/* DECORATIVE ICON */}
 
-          <p className="font-serif text-xl italic text-[#1D5C63]">
+          <div className="flex items-center gap-4">
+            <span className="h-px w-16 bg-linear-to-r from-transparent to-[#D6BA78]" />
+
+            <div className="flex h-12 w-12 items-center justify-center rounded-full border border-[#D6BA78]/40 bg-[#D6BA78]/10">
+              <Sparkles size={20} className="text-[#D6BA78]" />
+            </div>
+
+            <span className="h-px w-16 bg-linear-to-l from-transparent to-[#D6BA78]" />
+          </div>
+
+          {/* TEXT */}
+
+          <p className="mt-6 font-serif text-2xl italic text-[#F0D99C] md:text-3xl">
             Good things begin with the right place.
           </p>
-        </div>
+
+          <p className="mt-3 text-[10px] uppercase tracking-[0.35em] text-white/45">
+            Discover more in Bahir Dar
+          </p>
+        </motion.div>
       </div>
     </section>
   );

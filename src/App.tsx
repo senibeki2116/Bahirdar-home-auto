@@ -1,6 +1,7 @@
 import { useState } from "react";
 import type { FormEvent } from "react";
 
+import HeroSection from "./components/HeroSection";
 import DiscoverSection from "./components/DiscoverSection";
 
 import {
@@ -11,7 +12,6 @@ import {
   KeyRound,
   Menu,
   X,
-  Search,
   MapPin,
 } from "lucide-react";
 
@@ -45,6 +45,7 @@ function App() {
       icon: Building2,
       filter: "Sale" as FilterType,
       query: "House",
+      number: "01",
     },
     {
       title: "Rent a House",
@@ -52,6 +53,7 @@ function App() {
       icon: KeyRound,
       filter: "Rent" as FilterType,
       query: "House",
+      number: "02",
     },
     {
       title: "Buy a Car",
@@ -59,6 +61,7 @@ function App() {
       icon: CarFront,
       filter: "Sale" as FilterType,
       query: "Car",
+      number: "03",
     },
     {
       title: "Rent a Car",
@@ -66,6 +69,7 @@ function App() {
       icon: KeyRound,
       filter: "Rent" as FilterType,
       query: "Car",
+      number: "04",
     },
   ];
 
@@ -74,9 +78,11 @@ function App() {
   // ==========================================
 
   const scrollToListings = () => {
-    document.getElementById("listings")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
+    window.requestAnimationFrame(() => {
+      document.getElementById("listings")?.scrollIntoView({
+        behavior: "smooth",
+        block: "start",
+      });
     });
   };
 
@@ -85,7 +91,9 @@ function App() {
 
     setSubmittedSearch(searchInput.trim());
     setSubmittedCategory(selectedCategory);
+
     setSearchVersion((previous) => previous + 1);
+
     setMenuOpen(false);
 
     scrollToListings();
@@ -94,9 +102,12 @@ function App() {
   const openCategory = (category: FilterType) => {
     setSelectedCategory(category);
     setSubmittedCategory(category);
+
     setSearchInput("");
     setSubmittedSearch("");
+
     setSearchVersion((previous) => previous + 1);
+
     setMenuOpen(false);
 
     scrollToListings();
@@ -105,9 +116,12 @@ function App() {
   const openService = (filter: FilterType, query: string) => {
     setSelectedCategory(filter);
     setSubmittedCategory(filter);
+
     setSearchInput(query);
     setSubmittedSearch(query);
+
     setSearchVersion((previous) => previous + 1);
+
     setMenuOpen(false);
 
     scrollToListings();
@@ -127,31 +141,36 @@ function App() {
   // ==========================================
 
   return (
-    <div id="home" className="min-h-screen scroll-smooth bg-[#F8F7F3]">
-      {/* ================================= */}
-      {/* NAVBAR */}
-      {/* ================================= */}
+    <div className="min-h-screen scroll-smooth bg-[#F8F7F3] text-[#102E35]">
+      {/* =====================================
+          NAVBAR
+      ====================================== */}
 
-      <header className="relative z-20 border-b border-gray-200 bg-[#F8F7F3]">
-        <div className="mx-auto flex h-20 max-w-7xl items-center justify-between px-6">
+      <header className="relative z-20 border-b border-[#102E35]/10 bg-[#F8F7F3]">
+        <div className="mx-auto flex h-18 max-w-360 items-center justify-between px-6 sm:px-10 lg:px-16 xl:px-20">
           {/* LOGO */}
 
           <a
             href="#home"
-            onClick={() => setMenuOpen(false)}
-            className="text-3xl font-black tracking-tight text-[#102E35]"
+            onClick={(event) => {
+              event.preventDefault();
+              goHome();
+            }}
+            className="group flex items-center text-[34px] font-black leading-none tracking-[-0.08em] text-[#102E35]"
           >
             TANA
-            <span className="text-[#D6BA78]">.</span>
+            <span className="text-[#D6BA78] transition-transform duration-300 group-hover:scale-125">
+              .
+            </span>
           </a>
 
-          {/* DESKTOP MENU */}
+          {/* DESKTOP NAVIGATION */}
 
-          <nav className="hidden items-center gap-9 text-sm font-medium text-[#102E35] md:flex">
+          <nav className="hidden items-center gap-10 text-[15px] font-medium text-[#102E35] md:flex">
             <button
               type="button"
               onClick={goHome}
-              className="transition hover:text-[#1D5C63]"
+              className="relative transition-colors duration-300 hover:text-[#A58A50]"
             >
               Home
             </button>
@@ -159,7 +178,7 @@ function App() {
             <button
               type="button"
               onClick={() => openCategory("House")}
-              className="transition hover:text-[#1D5C63]"
+              className="relative transition-colors duration-300 hover:text-[#A58A50]"
             >
               Houses
             </button>
@@ -167,25 +186,31 @@ function App() {
             <button
               type="button"
               onClick={() => openCategory("Car")}
-              className="transition hover:text-[#1D5C63]"
+              className="relative transition-colors duration-300 hover:text-[#A58A50]"
             >
               Cars
             </button>
 
-            <a href="#about" className="transition hover:text-[#1D5C63]">
+            <a
+              href="#about"
+              className="relative transition-colors duration-300 hover:text-[#A58A50]"
+            >
               About
             </a>
           </nav>
 
-          {/* DESKTOP BUTTON */}
+          {/* DESKTOP CTA */}
 
           <button
             type="button"
             onClick={() => openCategory("All")}
-            className="hidden items-center gap-2 rounded-full bg-[#102E35] px-6 py-3 text-sm font-medium text-white transition-all duration-300 hover:bg-[#1D5C63] hover:shadow-lg md:flex"
+            className="group hidden items-center gap-3 rounded-full bg-[#102E35] px-7 py-3 text-sm font-semibold text-white shadow-sm transition-all duration-300 hover:-translate-y-0.5 hover:bg-[#1D5C63] hover:shadow-xl md:flex"
           >
             Explore Listings
-            <ArrowUpRight size={16} />
+            <ArrowUpRight
+              size={17}
+              className="text-[#D6BA78] transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+            />
           </button>
 
           {/* MOBILE MENU BUTTON */}
@@ -195,20 +220,20 @@ function App() {
             aria-label={menuOpen ? "Close menu" : "Open menu"}
             aria-expanded={menuOpen}
             onClick={() => setMenuOpen(!menuOpen)}
-            className="text-[#102E35] md:hidden"
+            className="flex h-11 w-11 items-center justify-center rounded-xl border border-[#102E35]/10 text-[#102E35] transition hover:bg-[#102E35] hover:text-white md:hidden"
           >
-            {menuOpen ? <X size={30} /> : <Menu size={30} />}
+            {menuOpen ? <X size={25} /> : <Menu size={25} />}
           </button>
         </div>
 
-        {/* MOBILE MENU */}
+        {/* MOBILE NAVIGATION */}
 
         {menuOpen && (
-          <nav className="flex flex-col gap-5 border-t border-gray-200 bg-[#F8F7F3] px-6 py-6 text-[#102E35] md:hidden">
+          <nav className="absolute left-0 top-full z-50 flex w-full flex-col gap-2 border-t border-[#102E35]/10 bg-[#F8F7F3] px-6 py-6 text-[#102E35] shadow-2xl md:hidden">
             <button
               type="button"
               onClick={goHome}
-              className="text-left transition hover:text-[#1D5C63]"
+              className="rounded-xl px-4 py-3 text-left font-medium transition hover:bg-[#102E35]/5"
             >
               Home
             </button>
@@ -216,7 +241,7 @@ function App() {
             <button
               type="button"
               onClick={() => openCategory("House")}
-              className="text-left transition hover:text-[#1D5C63]"
+              className="rounded-xl px-4 py-3 text-left font-medium transition hover:bg-[#102E35]/5"
             >
               Houses
             </button>
@@ -224,7 +249,7 @@ function App() {
             <button
               type="button"
               onClick={() => openCategory("Car")}
-              className="text-left transition hover:text-[#1D5C63]"
+              className="rounded-xl px-4 py-3 text-left font-medium transition hover:bg-[#102E35]/5"
             >
               Cars
             </button>
@@ -232,7 +257,7 @@ function App() {
             <a
               href="#about"
               onClick={() => setMenuOpen(false)}
-              className="transition hover:text-[#1D5C63]"
+              className="rounded-xl px-4 py-3 font-medium transition hover:bg-[#102E35]/5"
             >
               About
             </a>
@@ -240,187 +265,76 @@ function App() {
             <button
               type="button"
               onClick={() => openCategory("All")}
-              className="rounded-full bg-[#102E35] px-6 py-3 text-center text-white transition hover:bg-[#1D5C63]"
+              className="mt-3 flex items-center justify-center gap-2 rounded-xl bg-[#102E35] px-6 py-4 font-semibold text-white transition hover:bg-[#1D5C63]"
             >
               Explore Listings
+              <ArrowUpRight size={17} className="text-[#D6BA78]" />
             </button>
           </nav>
         )}
       </header>
 
-      {/* ================================= */}
-      {/* HERO SECTION - VIDEO BACKGROUND */}
-      {/* ================================= */}
+      {/* =====================================
+          NEW PREMIUM HERO SECTION
+      ====================================== */}
 
-      <section className="relative isolate flex min-h-[85vh] items-center overflow-hidden bg-[#102E35]">
-        {/* FALLBACK IMAGE */}
+      <HeroSection
+        searchInput={searchInput}
+        selectedCategory={selectedCategory}
+        onSearchInput={setSearchInput}
+        onCategoryChange={setSelectedCategory}
+        onSearch={handleSearch}
+        onExplore={() => openCategory(selectedCategory)}
+      />
 
-        <img
-          src="/images/bahirdar.png"
-          alt=""
-          aria-hidden="true"
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-        />
-
-        {/* BAHIR DAR VIDEO */}
-
-        <video
-          className="pointer-events-none absolute inset-0 h-full w-full object-cover object-center"
-          autoPlay
-          loop
-          muted
-          playsInline
-          preload="auto"
-          aria-hidden="true"
-        >
-          <source src="/video/bahirdar-video.mp4" type="video/mp4" />
-        </video>
-
-        {/* PREMIUM DARK OVERLAY */}
-
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-r from-[#102E35]/80 via-[#102E35]/35 to-[#102E35]/5" />
-
-        <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-[#102E35]/40 via-transparent to-transparent" />
-
-        {/* HERO CONTENT */}
-
-        <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-24 md:py-32">
-          {/* LOCATION */}
-
-          <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-4 py-2 text-sm text-white backdrop-blur-md">
-            <MapPin size={16} className="text-[#D6BA78]" />
-            Bahir Dar, Ethiopia
-          </div>
-
-          {/* MAIN TITLE */}
-
-          <h1 className="mt-8 text-5xl font-semibold leading-[1.05] tracking-tight text-white sm:text-6xl md:text-8xl">
-            Find your place.
-            <br />
-            <span className="text-[#D6BA78]">Find your ride.</span>
-          </h1>
-
-          {/* DESCRIPTION */}
-
-          <p className="mt-8 max-w-xl text-lg leading-relaxed text-gray-100 md:text-xl">
-            Discover houses and cars for sale or rent in Bahir Dar. Your next
-            home and your next journey start here.
-          </p>
-
-          {/* SEARCH BOX */}
-
-          <form
-            onSubmit={handleSearch}
-            className="mt-10 w-full max-w-2xl rounded-2xl border border-white/30 bg-white p-3 shadow-2xl md:p-4"
-          >
-            {/* SEARCH INPUT */}
-
-            <div className="flex items-center gap-3 px-3">
-              <Search size={23} className="shrink-0 text-[#A58A50]" />
-
-              <input
-                type="search"
-                value={searchInput}
-                onChange={(event) => setSearchInput(event.target.value)}
-                placeholder="Search for a house, apartment or car..."
-                aria-label="Search listings"
-                className="w-full bg-transparent py-4 text-sm text-[#102E35] outline-none placeholder:text-gray-400 md:text-base"
-              />
-            </div>
-
-            <div className="my-2 h-px bg-gray-100" />
-
-            {/* SEARCH FILTERS */}
-
-            <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-              <div className="flex flex-wrap gap-2">
-                {(["All", "House", "Car"] as FilterType[]).map((category) => (
-                  <button
-                    key={category}
-                    type="button"
-                    aria-pressed={selectedCategory === category}
-                    onClick={() => setSelectedCategory(category)}
-                    className={`rounded-lg px-4 py-2 text-xs font-semibold transition-all duration-300 md:px-5 md:text-sm ${
-                      selectedCategory === category
-                        ? "bg-[#102E35] text-white"
-                        : "bg-[#F8F7F3] text-[#102E35] hover:bg-[#D6BA78]/30"
-                    }`}
-                  >
-                    {category === "All"
-                      ? "All"
-                      : category === "House"
-                        ? "Houses"
-                        : "Cars"}
-                  </button>
-                ))}
-              </div>
-
-              {/* SEARCH BUTTON */}
-
-              <button
-                type="submit"
-                className="flex items-center justify-center gap-2 rounded-xl bg-[#D6BA78] px-7 py-3 text-sm font-bold text-[#102E35] transition-all duration-300 hover:bg-[#C5A65F] hover:shadow-lg active:scale-95"
-              >
-                <Search size={19} />
-                Search Listings
-                <ArrowRight size={17} />
-              </button>
-            </div>
-          </form>
-
-          {/* SMALL TEXT */}
-
-          <div className="mt-8 flex items-center gap-2 text-sm text-gray-100">
-            <span className="h-2 w-2 rounded-full bg-[#D6BA78]" />
-            Built for the people of Bahir Dar.
-          </div>
-        </div>
-
-        {/* BOTTOM RIGHT TEXT */}
-
-        <div className="absolute bottom-8 right-10 z-10 hidden text-right text-sm text-white md:block">
-          <div className="mb-3 ml-auto h-px w-16 bg-[#D6BA78]" />
-
-          <p className="text-lg font-semibold tracking-[0.25em]">BAHIR DAR</p>
-
-          <p className="mt-1 text-gray-200">The beauty of Ethiopia.</p>
-        </div>
-      </section>
-
-      {/* ================================= */}
-      {/* NEW PREMIUM DISCOVER SECTION */}
-      {/* ================================= */}
+      {/* =====================================
+          PREMIUM DISCOVER SECTION
+      ====================================== */}
 
       <DiscoverSection onExplore={() => openCategory("All")} />
 
-      {/* ================================= */}
-      {/* SERVICES SECTION */}
-      {/* ================================= */}
+      {/* =====================================
+          SERVICES SECTION
+      ====================================== */}
 
-      <section id="services" className="bg-white py-24">
-        <div className="mx-auto max-w-7xl px-6">
-          {/* SMALL TITLE */}
+      <section
+        id="services"
+        className="relative overflow-hidden bg-white py-24 md:py-32"
+      >
+        {/* DECORATIVE BACKGROUND */}
 
-          <p className="text-sm font-semibold uppercase tracking-widest text-[#1D5C63]">
-            Explore our marketplace
-          </p>
+        <div className="pointer-events-none absolute -right-32 top-0 h-112.5 w-112.5 rounded-full bg-[#D6BA78]/10 blur-[120px]" />
 
-          {/* MAIN TITLE */}
+        <div className="relative mx-auto max-w-360 px-6 sm:px-10 lg:px-16 xl:px-20">
+          {/* SECTION INTRO */}
 
-          <h2 className="mt-4 text-4xl font-semibold text-[#102E35] md:text-5xl">
-            What are you looking for?
-          </h2>
+          <div className="flex flex-col justify-between gap-8 lg:flex-row lg:items-end">
+            <div>
+              <div className="flex items-center gap-3">
+                <span className="h-px w-10 bg-[#D6BA78]" />
 
-          {/* DESCRIPTION */}
+                <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#A58A50]">
+                  Explore our marketplace
+                </p>
+              </div>
 
-          <p className="mt-5 max-w-xl text-gray-500">
-            Whether you are searching for your next home or your next car,
-            everything starts here in Bahir Dar.
-          </p>
+              <h2 className="mt-5 max-w-3xl text-4xl font-semibold leading-[1.08] tracking-[-0.045em] text-[#102E35] sm:text-5xl md:text-6xl">
+                What are you
+                <br />
+                <span className="text-[#1D5C63]">looking for</span>
+                <span className="text-[#D6BA78]">?</span>
+              </h2>
+            </div>
+
+            <p className="max-w-sm text-base leading-[1.8] text-[#687775] md:text-lg">
+              Whether you're searching for your next home or your next car,
+              everything starts here in Bahir Dar.
+            </p>
+          </div>
 
           {/* SERVICE CARDS */}
 
-          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+          <div className="mt-14 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
             {services.map((service) => {
               const Icon = service.icon;
 
@@ -429,32 +343,46 @@ function App() {
                   key={service.title}
                   type="button"
                   onClick={() => openService(service.filter, service.query)}
-                  className="group rounded-2xl border border-gray-200 p-7 text-left text-[#102E35] transition-all duration-300 hover:-translate-y-2 hover:bg-[#102E35] hover:text-white hover:shadow-xl"
+                  className="group relative flex min-h-75 flex-col overflow-hidden rounded-[26px] border border-[#102E35]/10 bg-[#F8F7F3] p-7 text-left text-[#102E35] transition-all duration-500 hover:-translate-y-2 hover:border-[#102E35] hover:bg-[#102E35] hover:text-white hover:shadow-[0_25px_60px_rgba(16,46,53,0.20)]"
                 >
+                  {/* CARD NUMBER */}
+
+                  <span className="absolute right-6 top-6 text-5xl font-semibold tracking-[-0.08em] text-[#102E35]/5 transition-colors duration-500 group-hover:text-white/10">
+                    {service.number}
+                  </span>
+
                   {/* ICON */}
 
-                  <div className="flex h-14 w-14 items-center justify-center rounded-xl bg-[#E9EFEB] text-[#1D5C63] transition group-hover:bg-[#D6BA78] group-hover:text-[#102E35]">
-                    <Icon size={28} />
+                  <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#E9EFEB] text-[#1D5C63] transition-all duration-500 group-hover:-rotate-6 group-hover:bg-[#D6BA78] group-hover:text-[#102E35]">
+                    <Icon size={29} strokeWidth={1.7} />
                   </div>
 
-                  {/* TITLE */}
+                  {/* CONTENT */}
 
-                  <h3 className="mt-8 text-xl font-semibold">
-                    {service.title}
-                  </h3>
+                  <div className="mt-9">
+                    <h3 className="text-xl font-semibold tracking-tight">
+                      {service.title}
+                    </h3>
 
-                  {/* DESCRIPTION */}
-
-                  <p className="mt-3 text-sm leading-relaxed opacity-70">
-                    {service.description}
-                  </p>
+                    <p className="mt-3 text-sm leading-relaxed opacity-65">
+                      {service.description}
+                    </p>
+                  </div>
 
                   {/* ARROW */}
 
-                  <ArrowRight
-                    size={24}
-                    className="mt-8 transition-transform duration-300 group-hover:translate-x-2"
-                  />
+                  <div className="mt-auto flex items-center justify-between pt-8">
+                    <span className="text-xs font-medium uppercase tracking-[0.15em] opacity-0 transition-all duration-500 group-hover:opacity-70">
+                      Discover more
+                    </span>
+
+                    <span className="flex h-11 w-11 items-center justify-center rounded-full border border-[#102E35]/15 transition-all duration-500 group-hover:border-[#D6BA78] group-hover:bg-[#D6BA78] group-hover:text-[#102E35]">
+                      <ArrowUpRight
+                        size={21}
+                        className="transition-transform duration-300 group-hover:-translate-y-0.5 group-hover:translate-x-0.5"
+                      />
+                    </span>
+                  </div>
                 </button>
               );
             })}
@@ -462,11 +390,11 @@ function App() {
         </div>
       </section>
 
-      {/* ================================= */}
-      {/* FEATURED LISTINGS */}
-      {/* ================================= */}
+      {/* =====================================
+          FEATURED LISTINGS
+      ====================================== */}
 
-      <div id="listings">
+      <div id="listings" className="scroll-mt-6">
         <Listings
           searchQuery={submittedSearch}
           searchCategory={submittedCategory}
@@ -474,95 +402,132 @@ function App() {
         />
       </div>
 
-      {/* ================================= */}
-      {/* ABOUT SECTION */}
-      {/* ================================= */}
+      {/* =====================================
+          ABOUT SECTION
+      ====================================== */}
 
-      <section id="about" className="bg-[#E9EFEB] py-24">
-        <div className="mx-auto grid max-w-7xl items-center gap-12 px-6 md:grid-cols-2">
+      <section
+        id="about"
+        className="relative overflow-hidden bg-[#E9EFEB] py-24 md:py-32"
+      >
+        {/* DECORATIVE CIRCLE */}
+
+        <div className="pointer-events-none absolute -bottom-48 -left-48 h-125 w-125 rounded-full border border-[#102E35]/10" />
+
+        <div className="pointer-events-none absolute -bottom-40 -left-40 h-112.5 w-112.5 rounded-full border border-[#102E35]/5" />
+
+        <div className="relative mx-auto grid max-w-360 items-center gap-12 px-6 sm:px-10 lg:grid-cols-2 lg:gap-24 lg:px-16 xl:px-20">
           {/* LEFT */}
 
           <div>
-            <p className="text-sm font-semibold uppercase tracking-widest text-[#1D5C63]">
-              Local marketplace
-            </p>
+            <div className="flex items-center gap-3">
+              <span className="h-px w-10 bg-[#D6BA78]" />
 
-            <h2 className="mt-5 text-4xl font-semibold leading-tight text-[#102E35] md:text-6xl">
+              <p className="text-xs font-semibold uppercase tracking-[0.25em] text-[#1D5C63]">
+                Local marketplace
+              </p>
+            </div>
+
+            <h2 className="mt-6 text-5xl font-semibold leading-[1.05] tracking-tighter text-[#102E35] sm:text-6xl md:text-7xl">
               Made for
               <br />
-              Bahir Dar
-              <span className="text-[#1D5C63]">.</span>
+              <span className="text-[#1D5C63]">Bahir Dar</span>
+              <span className="text-[#D6BA78]">.</span>
             </h2>
           </div>
 
           {/* RIGHT */}
 
           <div>
-            <p className="text-lg leading-relaxed text-gray-600">
+            <p className="max-w-xl text-lg leading-[1.9] text-[#62726F] md:text-xl">
               TANA brings houses and cars together in one simple marketplace
               dedicated to Bahir Dar. Discover properties, find your next ride,
               and connect with local opportunities.
             </p>
 
+            <p className="mt-5 text-sm font-medium tracking-wide text-[#1D5C63]">
+              One city. Endless possibilities.
+            </p>
+
             <button
               type="button"
               onClick={() => openCategory("All")}
-              className="mt-8 inline-flex items-center gap-3 font-semibold text-[#102E35] transition hover:text-[#1D5C63]"
+              className="group mt-8 inline-flex items-center gap-4 rounded-full bg-[#102E35] px-7 py-4 text-sm font-semibold text-white shadow-lg transition-all duration-300 hover:-translate-y-1 hover:bg-[#1D5C63]"
             >
               Explore listings
-              <ArrowRight size={20} />
+              <ArrowRight
+                size={20}
+                className="text-[#D6BA78] transition-transform duration-300 group-hover:translate-x-1"
+              />
             </button>
           </div>
         </div>
       </section>
 
-      {/* ================================= */}
-      {/* FOOTER */}
-      {/* ================================= */}
+      {/* =====================================
+          PREMIUM FOOTER
+      ====================================== */}
 
-      <footer className="bg-[#102E35] text-white">
-        <div className="mx-auto grid max-w-7xl gap-12 px-6 py-16 md:grid-cols-3">
+      <footer className="relative overflow-hidden bg-[#102E35] text-white">
+        {/* SUBTLE GOLD GLOW */}
+
+        <div className="pointer-events-none absolute -right-32 -top-32 h-100 w-100 rounded-full bg-[#D6BA78]/10 blur-[120px]" />
+
+        <div className="relative mx-auto grid max-w-360 gap-12 px-6 py-20 sm:px-10 md:grid-cols-3 lg:px-16 xl:px-20">
           {/* BRAND */}
 
           <div>
-            <a href="#home" className="text-3xl font-black tracking-tight">
+            <a
+              href="#home"
+              className="inline-flex text-4xl font-black tracking-[-0.08em]"
+            >
               TANA
               <span className="text-[#D6BA78]">.</span>
             </a>
 
-            <p className="mt-5 max-w-xs text-sm leading-relaxed text-gray-300">
+            <p className="mt-6 max-w-xs text-sm leading-[1.8] text-white/60">
               Find your place. Find your ride. Your local marketplace for houses
               and cars in Bahir Dar, Ethiopia.
+            </p>
+
+            <p className="mt-6 text-[10px] uppercase tracking-[0.25em] text-[#D6BA78]">
+              Made for Bahir Dar
             </p>
           </div>
 
           {/* FOOTER LINKS */}
 
           <div>
-            <h3 className="text-lg font-semibold">Explore</h3>
+            <h3 className="text-base font-semibold">Explore</h3>
 
-            <div className="mt-5 flex flex-col gap-3 text-sm text-gray-300">
+            <div className="mt-6 flex flex-col gap-4 text-sm text-white/60">
               <button
                 type="button"
                 onClick={goHome}
-                className="text-left transition hover:text-white"
+                className="w-fit text-left transition-colors hover:text-[#D6BA78]"
               >
                 Home
               </button>
 
-              <a href="#services" className="transition hover:text-white">
+              <a
+                href="#services"
+                className="w-fit transition-colors hover:text-[#D6BA78]"
+              >
                 Houses &amp; Cars
               </a>
 
               <button
                 type="button"
                 onClick={() => openCategory("All")}
-                className="text-left transition hover:text-white"
+                className="w-fit text-left transition-colors hover:text-[#D6BA78]"
               >
                 Featured Listings
               </button>
 
-              <a href="#about" className="transition hover:text-white">
+              <a
+                href="#about"
+                className="w-fit transition-colors hover:text-[#D6BA78]"
+              >
                 About TANA
               </a>
             </div>
@@ -571,25 +536,32 @@ function App() {
           {/* LOCATION */}
 
           <div>
-            <h3 className="text-lg font-semibold">Our Marketplace</h3>
+            <h3 className="text-base font-semibold">Our Marketplace</h3>
 
-            <p className="mt-5 flex items-center gap-2 text-sm text-gray-300">
-              <MapPin size={18} className="text-[#D6BA78]" />
-              Bahir Dar, Ethiopia
-            </p>
+            <div className="mt-6 flex items-center gap-3">
+              <div className="flex h-11 w-11 items-center justify-center rounded-full border border-[#D6BA78]/30 bg-[#D6BA78]/10">
+                <MapPin size={20} className="text-[#D6BA78]" />
+              </div>
+
+              <div>
+                <p className="text-sm font-medium text-white">Bahir Dar</p>
+
+                <p className="mt-1 text-xs text-white/50">Ethiopia</p>
+              </div>
+            </div>
           </div>
         </div>
 
         {/* COPYRIGHT */}
 
-        <div className="border-t border-white/10">
-          <div className="mx-auto flex max-w-7xl flex-col justify-between gap-3 px-6 py-6 text-sm text-gray-400 md:flex-row">
+        <div className="relative border-t border-white/10">
+          <div className="mx-auto flex max-w-360 flex-col justify-between gap-4 px-6 py-7 text-xs text-white/40 sm:px-10 md:flex-row lg:px-16 xl:px-20">
             <p>
               © {new Date().getFullYear()} TANA Marketplace. All rights
               reserved.
             </p>
 
-            <p>Built for Bahir Dar, Ethiopia.</p>
+            <p className="tracking-wide">Built for Bahir Dar, Ethiopia.</p>
           </div>
         </div>
       </footer>

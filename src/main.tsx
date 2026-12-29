@@ -1,6 +1,6 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
-import { BrowserRouter, Routes, Route } from "react-router-dom";
+import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
 
 // ==========================================
 // PAGES
@@ -36,6 +36,9 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 
         {/* OWNER DASHBOARD */}
         <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+
+        {/* UNKNOWN URLS */}
+        <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>
   </React.StrictMode>,

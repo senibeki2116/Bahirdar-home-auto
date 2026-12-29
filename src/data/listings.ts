@@ -1,7 +1,3 @@
-// ==========================================
-// TANA MARKETPLACE — LISTINGS DATA
-// ==========================================
-
 export interface Listing {
   id: number;
   title: string;
@@ -11,18 +7,24 @@ export interface Listing {
   priceLabel: string;
   location: string;
   image: string;
-  images?: string[];
   details: string;
   description?: string;
+  images?: string[];
   ownerName?: string;
   phone?: string;
 }
 
-// ==========================================
-// DEFAULT MARKETPLACE LISTINGS
-// ==========================================
+export interface OwnerListing extends Listing {
+  images: string[];
+  ownerName: string;
+  phone: string;
+}
 
-export const defaultListings: Listing[] = [
+export const listings: Listing[] = [
+  // ==========================================
+  // HOUSES
+  // ==========================================
+
   {
     id: 1,
     title: "Modern Family Villa",
@@ -32,11 +34,11 @@ export const defaultListings: Listing[] = [
     priceLabel: "ETB 8,500,000",
     location: "Bahir Dar",
     image: "/images/house1.jpg",
-    images: ["/images/house1.jpg"],
     details: "3 Bedrooms • 2 Bathrooms",
     description:
-      "A beautiful modern family villa located in Bahir Dar. Perfect for families looking for a comfortable home with spacious living areas and a welcoming environment.",
+      "Discover a beautiful family home with comfortable living spaces in Bahir Dar.",
   },
+
   {
     id: 2,
     title: "Comfortable City Apartment",
@@ -46,239 +48,267 @@ export const defaultListings: Listing[] = [
     priceLabel: "ETB 18,000 / month",
     location: "Bahir Dar",
     image: "/images/house2.jpg",
-    images: ["/images/house2.jpg"],
     details: "2 Bedrooms • 1 Bathroom",
-    description:
-      "A comfortable city apartment available for rent in Bahir Dar. Ideal for individuals, couples or small families looking for convenient city living.",
+    description: "A comfortable apartment for everyday living in Bahir Dar.",
   },
+
   {
     id: 3,
+    title: "Elegant Lakeside Residence",
+    category: "House",
+    type: "Sale",
+    price: 12500000,
+    priceLabel: "ETB 12,500,000",
+    location: "Bahir Dar",
+    image: "/images/house3.png",
+    details: "4 Bedrooms • 3 Bathrooms",
+    description:
+      "An elegant residence with spacious interiors and a relaxing atmosphere.",
+  },
+
+  {
+    id: 4,
+    title: "Beautiful Garden Villa",
+    category: "House",
+    type: "Sale",
+    price: 9800000,
+    priceLabel: "ETB 9,800,000",
+    location: "Bahir Dar",
+    image: "/images/house4.png",
+    details: "4 Bedrooms • 3 Bathrooms",
+    description: "A welcoming villa with generous space for family living.",
+  },
+
+  {
+    id: 5,
+    title: "Peaceful Family Home",
+    category: "House",
+    type: "Rent",
+    price: 25000,
+    priceLabel: "ETB 25,000 / month",
+    location: "Bahir Dar",
+    image: "/images/house5.png",
+    details: "3 Bedrooms • 2 Bathrooms",
+    description: "A peaceful home designed for comfortable family living.",
+  },
+
+  {
+    id: 6,
+    title: "Contemporary City Villa",
+    category: "House",
+    type: "Sale",
+    price: 15000000,
+    priceLabel: "ETB 15,000,000",
+    location: "Bahir Dar",
+    image: "/images/house6.png",
+    details: "5 Bedrooms • 4 Bathrooms",
+    description: "A contemporary property with generous living spaces.",
+  },
+
+  {
+    id: 7,
+    title: "Cozy Residential Home",
+    category: "House",
+    type: "Rent",
+    price: 15000,
+    priceLabel: "ETB 15,000 / month",
+    location: "Bahir Dar",
+    image: "/images/house7.png",
+    details: "2 Bedrooms • 1 Bathroom",
+    description: "A cozy residential property for your next chapter.",
+  },
+
+  {
+    id: 8,
+    title: "Premium Family Residence",
+    category: "House",
+    type: "Sale",
+    price: 18500000,
+    priceLabel: "ETB 18,500,000",
+    location: "Bahir Dar",
+    image: "/images/house8.png",
+    details: "5 Bedrooms • 4 Bathrooms",
+    description: "A premium family residence offering comfort and space.",
+  },
+
+  {
+    id: 9,
+    title: "Modern Urban Apartment",
+    category: "House",
+    type: "Rent",
+    price: 22000,
+    priceLabel: "ETB 22,000 / month",
+    location: "Bahir Dar",
+    image: "/images/house9.png",
+    details: "3 Bedrooms • 2 Bathrooms",
+    description: "A modern apartment for convenient city living.",
+  },
+
+  {
+    id: 10,
+    title: "Luxury Private Villa",
+    category: "House",
+    type: "Sale",
+    price: 22000000,
+    priceLabel: "ETB 22,000,000",
+    location: "Bahir Dar",
+    image: "/images/house10.png",
+    details: "5 Bedrooms • 4 Bathrooms",
+    description: "A spacious private villa for an exceptional lifestyle.",
+  },
+
+  {
+    id: 11,
+    title: "Charming City Residence",
+    category: "House",
+    type: "Rent",
+    price: 30000,
+    priceLabel: "ETB 30,000 / month",
+    location: "Bahir Dar",
+    image: "/images/house11.png",
+    details: "4 Bedrooms • 3 Bathrooms",
+    description: "A charming residence for comfortable living in Bahir Dar.",
+  },
+
+  // ==========================================
+  // CARS
+  // ==========================================
+
+  {
+    id: 12,
     title: "Toyota Corolla",
     category: "Car",
     type: "Sale",
-    price: 1850000,
-    priceLabel: "ETB 1,850,000",
+    price: 1200000,
+    priceLabel: "ETB 1,200,000",
     location: "Bahir Dar",
     image: "/images/car1.jpg",
-    images: ["/images/car1.jpg"],
-    details: "Automatic • Petrol",
+    details: "Sedan • Automatic",
     description:
-      "A practical and comfortable Toyota Corolla suitable for everyday transportation and family use. Contact the seller for vehicle condition and additional information.",
+      "A practical vehicle for daily transportation and city driving.",
   },
+
   {
-    id: 4,
+    id: 13,
     title: "Toyota Land Cruiser Prado",
     category: "Car",
-    type: "Rent",
-    price: 4500,
-    priceLabel: "ETB 4,500 / day",
+    type: "Sale",
+    price: 4500000,
+    priceLabel: "ETB 4,500,000",
     location: "Bahir Dar",
     image: "/images/car2.jpg",
-    images: ["/images/car2.jpg"],
-    details: "Automatic • 7 Seats",
-    description:
-      "A spacious Toyota Land Cruiser Prado available for rent. Suitable for family trips, business travel and exploring the beautiful surroundings of Bahir Dar.",
+    details: "SUV • Automatic",
+    description: "A spacious vehicle for comfortable journeys.",
+  },
+
+  {
+    id: 14,
+    title: "Modern City Sedan",
+    category: "Car",
+    type: "Rent",
+    price: 3500,
+    priceLabel: "ETB 3,500 / day",
+    location: "Bahir Dar",
+    image: "/images/car4.png",
+    details: "Sedan • City driving",
+    description: "A convenient rental vehicle for getting around Bahir Dar.",
+  },
+
+  {
+    id: 15,
+    title: "Premium Urban Vehicle",
+    category: "Car",
+    type: "Sale",
+    price: 1800000,
+    priceLabel: "ETB 1,800,000",
+    location: "Bahir Dar",
+    image: "/images/car5.png",
+    details: "Passenger vehicle",
+    description: "A stylish option for everyday transportation.",
+  },
+
+  {
+    id: 16,
+    title: "Comfortable Family Car",
+    category: "Car",
+    type: "Rent",
+    price: 4000,
+    priceLabel: "ETB 4,000 / day",
+    location: "Bahir Dar",
+    image: "/images/car6.png",
+    details: "Family vehicle",
+    description: "A comfortable rental option for family journeys.",
+  },
+
+  {
+    id: 17,
+    title: "Adventure SUV",
+    category: "Car",
+    type: "Sale",
+    price: 3800000,
+    priceLabel: "ETB 3,800,000",
+    location: "Bahir Dar",
+    image: "/images/car7.png",
+    details: "SUV",
+    description: "A spacious vehicle for your next adventure.",
+  },
+
+  {
+    id: 18,
+    title: "Weekend Rental Car",
+    category: "Car",
+    type: "Rent",
+    price: 3000,
+    priceLabel: "ETB 3,000 / day",
+    location: "Bahir Dar",
+    image: "/images/car8.png",
+    details: "Passenger vehicle",
+    description: "Explore Bahir Dar with a convenient rental vehicle.",
   },
 ];
 
 // ==========================================
-// LOCAL STORAGE CONFIGURATION
+// LOCAL STORAGE + OWNER LISTINGS
 // ==========================================
 
-const STORAGE_KEY = "tanaMarketplaceListings";
+export const STORAGE_KEY = "tana-owner-listings";
 
-// ==========================================
-// GET OWNER / USER-SUBMITTED LISTINGS
-// ==========================================
+export const saveListing = (listing: OwnerListing): void => {
+  const saved = localStorage.getItem(STORAGE_KEY);
+  let ownerListings: OwnerListing[] = [];
 
-export function getOwnerListings(): Listing[] {
-  try {
-    const storedListings = localStorage.getItem(STORAGE_KEY);
+  if (saved) {
+    const parsed = JSON.parse(saved);
 
-    if (!storedListings) {
-      return [];
+    if (!Array.isArray(parsed)) {
+      throw new Error("Saved owner listings are invalid.");
     }
 
-    const parsed = JSON.parse(storedListings);
-
-    return Array.isArray(parsed) ? parsed : [];
-  } catch (error) {
-    console.error("TANA: Unable to load submitted listings.", error);
-
-    return [];
+    ownerListings = parsed;
   }
-}
 
-// ==========================================
-// GET ALL MARKETPLACE LISTINGS
-// ==========================================
-
-export function getListings(): Listing[] {
-  return [...getOwnerListings(), ...defaultListings];
-}
-
-// ==========================================
-// GET SINGLE LISTING BY ID
-// ==========================================
-
-export function getListingById(id: number): Listing | undefined {
-  return getListings().find((listing) => listing.id === id);
-}
-
-// ==========================================
-// SAVE A NEW LISTING
-// ==========================================
-
-export function saveListing(listing: Listing): void {
-  const existing = getOwnerListings();
-
-  const alreadyExists = existing.some((item) => item.id === listing.id);
-
-  const isDefaultListing = defaultListings.some(
-    (item) => item.id === listing.id,
+  localStorage.setItem(
+    STORAGE_KEY,
+    JSON.stringify([...ownerListings, listing]),
   );
+};
 
-  if (alreadyExists || isDefaultListing) {
-    throw new Error("A listing with this ID already exists.");
+export const getListings = (): Listing[] => {
+  try {
+    const saved = localStorage.getItem(STORAGE_KEY);
+
+    if (!saved) {
+      return listings;
+    }
+
+    const ownerListings = JSON.parse(saved);
+
+    if (!Array.isArray(ownerListings)) {
+      return listings;
+    }
+
+    return [...listings, ...ownerListings];
+  } catch {
+    return listings;
   }
-
-  const updated = [listing, ...existing];
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-}
-
-// ==========================================
-// UPDATE AN EXISTING OWNER LISTING
-// ==========================================
-
-export function updateListing(updatedListing: Listing): void {
-  const existing = getOwnerListings();
-
-  const exists = existing.some((listing) => listing.id === updatedListing.id);
-
-  if (!exists) {
-    throw new Error("This submitted listing could not be found.");
-  }
-
-  const updated = existing.map((listing) =>
-    listing.id === updatedListing.id ? updatedListing : listing,
-  );
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-}
-
-// ==========================================
-// DELETE AN OWNER LISTING
-// ==========================================
-
-export function deleteListing(id: number): void {
-  const existing = getOwnerListings();
-
-  const updated = existing.filter((listing) => listing.id !== id);
-
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(updated));
-}
-
-// ==========================================
-// SEARCH MARKETPLACE LISTINGS
-// ==========================================
-
-export function searchListings(keyword: string): Listing[] {
-  const searchTerm = keyword.trim().toLowerCase();
-
-  if (!searchTerm) {
-    return getListings();
-  }
-
-  return getListings().filter((listing) => {
-    const searchableText = [
-      listing.title,
-      listing.category,
-      listing.type,
-      listing.location,
-      listing.details,
-      listing.description || "",
-    ]
-      .join(" ")
-      .toLowerCase();
-
-    return searchableText.includes(searchTerm);
-  });
-}
-
-// ==========================================
-// GET RELATED LISTINGS
-// ==========================================
-
-export function getRelatedListings(
-  currentId: number,
-  category: "House" | "Car",
-  limit: number = 3,
-): Listing[] {
-  return getListings()
-    .filter(
-      (listing) => listing.id !== currentId && listing.category === category,
-    )
-    .slice(0, limit);
-}
-
-// ==========================================
-// MARKETPLACE STATISTICS
-// ==========================================
-
-export function getMarketplaceStats() {
-  const allListings = getListings();
-
-  return {
-    total: allListings.length,
-
-    houses: allListings.filter((listing) => listing.category === "House")
-      .length,
-
-    cars: allListings.filter((listing) => listing.category === "Car").length,
-
-    forSale: allListings.filter((listing) => listing.type === "Sale").length,
-
-    forRent: allListings.filter((listing) => listing.type === "Rent").length,
-
-    ownerListings: getOwnerListings().length,
-  };
-}
-
-// ==========================================
-// OWNER DASHBOARD STATISTICS
-// ==========================================
-
-export function getOwnerStats() {
-  const ownerListings = getOwnerListings();
-
-  return {
-    total: ownerListings.length,
-
-    houses: ownerListings.filter((listing) => listing.category === "House")
-      .length,
-
-    cars: ownerListings.filter((listing) => listing.category === "Car").length,
-
-    forSale: ownerListings.filter((listing) => listing.type === "Sale").length,
-
-    forRent: ownerListings.filter((listing) => listing.type === "Rent").length,
-  };
-}
-
-// ==========================================
-// FORMAT PRICE IN ETHIOPIAN BIRR
-// ==========================================
-
-export function formatPrice(price: number): string {
-  return `ETB ${price.toLocaleString("en-US")}`;
-}
-
-// ==========================================
-// BACKWARD COMPATIBILITY
-// ==========================================
-
-// Keeps your existing imports working.
-// For dynamic updates, prefer getListings().
-
-export const listings: Listing[] = getListings();
+};

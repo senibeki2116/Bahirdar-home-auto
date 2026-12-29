@@ -30,14 +30,10 @@ type ListingFilter = "All" | "House" | "Car" | "Sale" | "Rent";
 type NavigationItem = "Home" | "Houses" | "Cars" | "About";
 
 // ==========================================
-// APP COMPONENT
+// APP
 // ==========================================
 
 function App() {
-  // ==========================================
-  // STATES
-  // ==========================================
-
   const [menuOpen, setMenuOpen] = useState(false);
 
   const [activeNav, setActiveNav] = useState<NavigationItem | "">("Home");
@@ -165,7 +161,7 @@ function App() {
   };
 
   // ==========================================
-  // NAVIGATION FUNCTIONS
+  // NAVIGATION
   // ==========================================
 
   const navigateTo = (item: NavigationItem) => {
@@ -190,10 +186,6 @@ function App() {
         break;
     }
   };
-
-  // ==========================================
-  // NAVIGATION ITEMS
-  // ==========================================
 
   const navigationItems = [
     {
@@ -221,7 +213,12 @@ function App() {
   return (
     <div
       id="home"
-      className="min-h-screen scroll-smooth bg-[#F8F7F3] text-[#102E35]"
+      className="
+        min-h-screen
+        scroll-smooth
+        bg-[#F8F7F3]
+        text-[#102E35]
+      "
     >
       {/* ================================= */}
       {/* PREMIUM FLOATING NAVBAR */}
@@ -252,9 +249,7 @@ function App() {
             px-4 sm:px-7 lg:px-8
           "
         >
-          {/* ============================= */}
-          {/* PREMIUM TANA LOGO */}
-          {/* ============================= */}
+          {/* TANA LOGO */}
 
           <button
             type="button"
@@ -262,8 +257,6 @@ function App() {
             className="group flex shrink-0 items-center gap-2.5"
             aria-label="TANA home"
           >
-            {/* LOGO ICON */}
-
             <div
               className="
                 relative flex h-11 w-11
@@ -288,13 +281,10 @@ function App() {
                   absolute bottom-1.5 right-1.5
                   h-1.5 w-1.5 rounded-full
                   bg-[#D6BA78]
-                  transition-colors
                   group-hover:bg-[#102E35]
                 "
               />
             </div>
-
-            {/* BRAND TEXT */}
 
             <div className="text-left">
               <div className="flex items-baseline">
@@ -334,9 +324,7 @@ function App() {
             </div>
           </button>
 
-          {/* ============================= */}
           {/* DESKTOP NAVIGATION */}
-          {/* ============================= */}
 
           <nav
             aria-label="Main navigation"
@@ -377,19 +365,14 @@ function App() {
                   <Icon
                     size={15}
                     strokeWidth={1.8}
-                    className={`
-                      transition-colors duration-300
-                      ${
-                        active
-                          ? "text-[#D6BA78]"
-                          : "text-[#1D5C63] group-hover:text-[#A58A50]"
-                      }
-                    `}
+                    className={
+                      active
+                        ? "text-[#D6BA78]"
+                        : "text-[#1D5C63] group-hover:text-[#A58A50]"
+                    }
                   />
 
                   <span>{item.label}</span>
-
-                  {/* ACTIVE GOLD DOT */}
 
                   {active && (
                     <span
@@ -406,9 +389,7 @@ function App() {
             })}
           </nav>
 
-          {/* ============================= */}
           {/* DESKTOP EXPLORE BUTTON */}
-          {/* ============================= */}
 
           <button
             type="button"
@@ -429,14 +410,11 @@ function App() {
               hover:-translate-y-0.5
               hover:border-[#1D5C63]
               hover:bg-[#1D5C63]
-              hover:shadow-[0_10px_25px_rgba(16,46,53,0.25)]
               active:scale-95
               md:flex lg:gap-4 lg:pl-6
             "
           >
             <span className="text-sm font-semibold">Explore Listings</span>
-
-            {/* GOLD ARROW CIRCLE */}
 
             <span
               className="
@@ -449,21 +427,11 @@ function App() {
                 group-hover:bg-white
               "
             >
-              <ArrowUpRight
-                size={19}
-                strokeWidth={2}
-                className="
-                  transition-transform duration-300
-                  group-hover:-translate-y-0.5
-                  group-hover:translate-x-0.5
-                "
-              />
+              <ArrowUpRight size={19} strokeWidth={2} />
             </span>
           </button>
 
-          {/* ============================= */}
           {/* MOBILE MENU BUTTON */}
-          {/* ============================= */}
 
           <button
             type="button"
@@ -490,9 +458,7 @@ function App() {
           </button>
         </div>
 
-        {/* ============================= */}
-        {/* PREMIUM MOBILE MENU */}
-        {/* ============================= */}
+        {/* MOBILE NAVIGATION */}
 
         {menuOpen && (
           <nav
@@ -506,8 +472,6 @@ function App() {
               md:hidden
             "
           >
-            {/* MOBILE MENU HEADING */}
-
             <div className="px-4 py-3">
               <p
                 className="
@@ -521,8 +485,6 @@ function App() {
 
               <p className="mt-1 text-lg font-semibold">Where to next?</p>
             </div>
-
-            {/* MOBILE NAV LINKS */}
 
             {navigationItems.map((item) => {
               const Icon = item.icon;
@@ -577,8 +539,6 @@ function App() {
               );
             })}
 
-            {/* MOBILE EXPLORE BUTTON */}
-
             <button
               type="button"
               onClick={() => {
@@ -611,7 +571,7 @@ function App() {
       </header>
 
       {/* ================================= */}
-      {/* HERO SECTION - VIDEO BACKGROUND */}
+      {/* HERO SECTION */}
       {/* ================================= */}
 
       <HeroSection
@@ -624,7 +584,7 @@ function App() {
       />
 
       {/* ================================= */}
-      {/* PREMIUM DISCOVER SECTION */}
+      {/* DISCOVER SECTION */}
       {/* ================================= */}
 
       <DiscoverSection
@@ -635,30 +595,81 @@ function App() {
       />
 
       {/* ================================= */}
-      {/* PREMIUM SERVICES SECTION */}
+      {/* PREMIUM MARKETPLACE SECTION */}
+      {/* BACKGROUND: car8.png */}
       {/* ================================= */}
 
       <section
         id="services"
-        className="relative overflow-hidden bg-white py-24 md:py-32"
+        className="
+          relative isolate
+          overflow-hidden
+          bg-[#102E35]
+          py-24 md:py-32
+        "
       >
-        {/* DECORATIVE BACKGROUND */}
+        {/* CAR BACKGROUND IMAGE */}
 
         <div
           aria-hidden="true"
           className="
             pointer-events-none
-            absolute -right-40 top-10
-            h-100 w-100
-            rounded-full bg-[#D6BA78]/5
-            blur-[100px]
+            absolute inset-0
+            z-0
+            bg-cover
+            bg-center
+            bg-no-repeat
+          "
+          style={{
+            backgroundImage: "url('/images/car8.png')",
+          }}
+        />
+
+        {/* DARK OVERLAY */}
+
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute inset-0
+            z-10
+            bg-[#102E35]/60
           "
         />
 
-        <div className="relative mx-auto max-w-7xl px-6">
+        {/* PREMIUM GRADIENT */}
+
+        <div
+          aria-hidden="true"
+          className="
+            pointer-events-none
+            absolute inset-0
+            z-10
+            bg-linear-to-b
+            from-[#102E35]/60
+            via-[#102E35]/10
+            to-[#102E35]/70
+          "
+        />
+
+        {/* SECTION CONTENT */}
+
+        <div
+          className="
+            relative z-20
+            mx-auto max-w-7xl
+            px-6
+          "
+        >
           {/* SECTION TOP */}
 
-          <div className="flex flex-col justify-between gap-8 md:flex-row md:items-end">
+          <div
+            className="
+              flex flex-col
+              justify-between gap-8
+              md:flex-row md:items-end
+            "
+          >
             <div>
               {/* EYEBROW */}
 
@@ -669,7 +680,7 @@ function App() {
                   className="
                     text-xs font-semibold
                     uppercase tracking-[0.25em]
-                    text-[#1D5C63]
+                    text-[#D6BA78]
                   "
                 >
                   Explore our marketplace
@@ -682,14 +693,14 @@ function App() {
                 className="
                   mt-5 text-4xl font-semibold
                   leading-tight tracking-tight
-                  text-[#102E35]
+                  text-[#F8F7F3]
                   md:text-5xl lg:text-6xl
                 "
               >
                 What are you
                 <br className="hidden sm:block" />
-                <span className="text-[#1D5C63]">looking for</span>
-                <span className="text-[#D6BA78]">?</span>
+                <span className="text-[#D6BA78]">looking for</span>
+                <span className="text-white">?</span>
               </h2>
             </div>
 
@@ -698,7 +709,8 @@ function App() {
             <p
               className="
                 max-w-sm text-base
-                leading-relaxed text-gray-500
+                leading-relaxed
+                text-white/80
                 md:pb-2
               "
             >
@@ -707,7 +719,9 @@ function App() {
             </p>
           </div>
 
+          {/* ================================= */}
           {/* SERVICE CARDS */}
+          {/* ================================= */}
 
           <div
             className="
@@ -728,16 +742,17 @@ function App() {
                     group relative
                     overflow-hidden
                     rounded-[28px]
-                    border border-[#102E35]/10
-                    bg-[#F8F7F3]
+                    border border-white/25
+                    bg-[#102E35]/55
                     p-7 text-left
-                    text-[#102E35]
+                    text-white
+                    shadow-lg
+                    backdrop-blur-md
                     transition-all duration-500
                     hover:-translate-y-2
-                    hover:border-[#102E35]
-                    hover:bg-[#102E35]
-                    hover:text-white
-                    hover:shadow-[0_20px_50px_rgba(16,46,53,0.18)]
+                    hover:border-[#D6BA78]
+                    hover:bg-[#102E35]/90
+                    hover:shadow-[0_20px_50px_rgba(0,0,0,0.25)]
                   "
                 >
                   {/* CARD NUMBER */}
@@ -747,7 +762,7 @@ function App() {
                       absolute right-6 top-6
                       text-xs font-medium
                       tracking-widest
-                      text-[#102E35]/30
+                      text-white/50
                       transition-colors duration-300
                       group-hover:text-[#D6BA78]
                     "
@@ -781,6 +796,7 @@ function App() {
                     className="
                       mt-9 text-xl
                       font-semibold tracking-tight
+                      text-white
                     "
                   >
                     {service.title}
@@ -792,28 +808,28 @@ function App() {
                     className="
                       mt-3 min-h-12
                       text-sm leading-relaxed
-                      opacity-65
+                      text-white/70
                     "
                   >
                     {service.description}
                   </p>
 
-                  {/* BOTTOM */}
+                  {/* EXPLORE BUTTON */}
 
                   <div
                     className="
                       mt-8 flex items-center
                       justify-between
-                      border-t border-current/10
+                      border-t border-white/20
                       pt-5
                     "
                   >
                     <span
                       className="
                         text-xs font-semibold
-                        opacity-60
-                        transition-opacity
-                        group-hover:opacity-100
+                        text-white/70
+                        transition-colors
+                        group-hover:text-[#D6BA78]
                       "
                     >
                       Explore now
@@ -824,7 +840,8 @@ function App() {
                         flex h-10 w-10
                         items-center justify-center
                         rounded-full
-                        border border-current/15
+                        border border-white/30
+                        text-white
                         transition-all duration-300
                         group-hover:-rotate-45
                         group-hover:border-[#D6BA78]
@@ -846,14 +863,14 @@ function App() {
             className="
               mt-12 flex flex-wrap
               items-center justify-between
-              gap-5 border-t border-[#102E35]/10
+              gap-5 border-t border-white/20
               pt-8
             "
           >
             <div className="flex items-center gap-2">
-              <MapPin size={18} className="text-[#A58A50]" />
+              <MapPin size={18} className="text-[#D6BA78]" />
 
-              <span className="text-sm text-gray-500">
+              <span className="text-sm text-white/75">
                 Exclusively for Bahir Dar, Ethiopia.
               </span>
             </div>
@@ -867,16 +884,16 @@ function App() {
               className="
                 group flex items-center gap-2
                 text-sm font-semibold
-                text-[#102E35]
+                text-white
                 transition-colors
-                hover:text-[#1D5C63]
+                hover:text-[#D6BA78]
               "
             >
               View all listings
               <ArrowUpRight
                 size={18}
                 className="
-                  text-[#A58A50]
+                  text-[#D6BA78]
                   transition-transform duration-300
                   group-hover:-translate-y-1
                   group-hover:translate-x-1
@@ -900,7 +917,7 @@ function App() {
       </div>
 
       {/* ================================= */}
-      {/* PREMIUM ABOUT SECTION */}
+      {/* ABOUT SECTION */}
       {/* ================================= */}
 
       <section
@@ -912,7 +929,7 @@ function App() {
           py-24 md:py-32
         "
       >
-        {/* DECORATIVE CIRCLE */}
+        {/* DECORATIVE CIRCLES */}
 
         <div
           aria-hidden="true"
@@ -944,7 +961,7 @@ function App() {
             md:grid-cols-2 md:gap-20
           "
         >
-          {/* LEFT */}
+          {/* LEFT SIDE */}
 
           <div>
             <div className="flex items-center gap-3">
@@ -991,7 +1008,7 @@ function App() {
             </div>
           </div>
 
-          {/* RIGHT */}
+          {/* RIGHT SIDE */}
 
           <div>
             <div
@@ -1024,8 +1041,6 @@ function App() {
               Discover properties, find your next ride, and connect with local
               opportunities. Your next chapter begins here.
             </p>
-
-            {/* ABOUT BUTTON */}
 
             <button
               type="button"

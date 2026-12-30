@@ -63,9 +63,7 @@ export default function Listings({
     refreshListings();
 
     window.addEventListener("focus", refreshListings);
-
     window.addEventListener("pageshow", refreshListings);
-
     window.addEventListener("storage", refreshListings);
 
     return () => {
@@ -78,7 +76,7 @@ export default function Listings({
   }, []);
 
   // ========================================
-  // HOMEPAGE SEARCH
+  // RECEIVE HOMEPAGE SEARCH
   // ========================================
 
   useEffect(() => {
@@ -95,14 +93,14 @@ export default function Listings({
       filter === "All" || item.category === filter || item.type === filter;
 
     const searchableText = `
-        ${item.title}
-        ${item.category}
-        ${item.type}
-        ${item.location}
-        ${item.details}
-        ${item.priceLabel}
-        ${item.description || ""}
-      `.toLowerCase();
+      ${item.title}
+      ${item.category}
+      ${item.type}
+      ${item.location}
+      ${item.details}
+      ${item.priceLabel}
+      ${item.description || ""}
+    `.toLowerCase();
 
     const searchWords = localSearch
       .toLowerCase()
@@ -161,6 +159,9 @@ export default function Listings({
 
       case "Rent":
         return <Sparkles size={16} />;
+
+      default:
+        return null;
     }
   };
 
@@ -170,13 +171,12 @@ export default function Listings({
 
   return (
     <section
-      id="listings"
       className="
         relative isolate overflow-hidden
         bg-[#0B2429]
-        px-4 pt-8 pb-20
+        px-4 pt-5 pb-20
         sm:px-6
-        md:px-10 md:pt-12 md:pb-28
+        md:px-10 md:pt-8 md:pb-28
         lg:px-16
       "
     >
@@ -198,19 +198,14 @@ export default function Listings({
             w-full overflow-hidden
           "
         >
-          {/* FALLBACK IMAGE */}
-
           <img
             src="/images/bahirdar.png"
             alt=""
             className="
               absolute inset-0
-              h-full w-full
-              object-cover object-center
+              h-full w-full object-cover
             "
           />
-
-          {/* VIDEO */}
 
           <video
             autoPlay
@@ -221,8 +216,7 @@ export default function Listings({
             poster="/images/bahirdar.png"
             className="
               absolute inset-0
-              h-full w-full
-              object-cover object-center
+              h-full w-full object-cover
             "
           >
             <source src="/video/bahirdar2.MOV" type="video/quicktime" />
@@ -250,7 +244,7 @@ export default function Listings({
           absolute inset-0 -z-10
           bg-linear-to-b
           from-[#071D22]/90
-          via-[#102E35]/45
+          via-[#102E35]/55
           to-[#071D22]/95
         "
       />
@@ -263,7 +257,7 @@ export default function Listings({
           pointer-events-none
           absolute inset-0 -z-10
           bg-linear-to-r
-          from-[#071D22]/35
+          from-[#071D22]/40
           via-transparent
           to-[#071D22]/25
         "
@@ -320,9 +314,9 @@ export default function Listings({
                 items-center gap-3
                 rounded-full
                 border border-white/20
-                bg-white/6
+                bg-white/10
                 px-4 py-2
-                backdrop-blur-md
+                backdrop-blur-xl
               "
             >
               <span className="relative flex h-2.5 w-2.5">
@@ -330,8 +324,7 @@ export default function Listings({
                   className="
                     absolute inline-flex
                     h-full w-full
-                    animate-ping
-                    rounded-full
+                    animate-ping rounded-full
                     bg-[#D6BA78]/60
                   "
                 />
@@ -340,8 +333,7 @@ export default function Listings({
                   className="
                     relative inline-flex
                     h-2.5 w-2.5
-                    rounded-full
-                    bg-[#D6BA78]
+                    rounded-full bg-[#D6BA78]
                   "
                 />
               </span>
@@ -390,7 +382,11 @@ export default function Listings({
 
             {/* GOLD LINE */}
 
-            <div className="mt-7 flex items-center gap-3">
+            <div
+              className="
+                mt-7 flex items-center gap-3
+              "
+            >
               <span
                 className="
                   h-px w-20
@@ -437,10 +433,10 @@ export default function Listings({
               className="
                 flex items-center gap-4
                 rounded-2xl
-                border border-white/20
-                bg-white/6
+                border border-white/25
+                bg-white/10
                 px-5 py-4
-                backdrop-blur-md
+                shadow-xl backdrop-blur-xl
               "
             >
               <div
@@ -490,7 +486,7 @@ export default function Listings({
         </div>
 
         {/* ==================================
-            TRANSPARENT SEARCH FORM
+            SEARCH PANEL
         =================================== */}
 
         <motion.div
@@ -500,6 +496,8 @@ export default function Listings({
           transition={{ duration: 0.6 }}
           className="mb-7"
         >
+          {/* SEARCH LABEL */}
+
           <div className="mb-3 flex items-center gap-2">
             <Search size={16} className="text-[#D6BA78]" />
 
@@ -514,20 +512,17 @@ export default function Listings({
             </span>
           </div>
 
-          {/* GLASS SEARCH BAR */}
+          {/* SEARCH BAR */}
 
           <div
             className="
               flex flex-col gap-3
-              rounded-[20px]
+              rounded-[22px]
               border border-white/25
-              bg-white/5
+              bg-[#102E35]/50
               p-3
-              shadow-[0_12px_35px_rgba(0,0,0,0.12)]
-              backdrop-blur-md
-              transition-all duration-300
-              focus-within:border-[#D6BA78]/60
-              focus-within:bg-white/8
+              shadow-[0_15px_50px_rgba(0,0,0,0.20)]
+              backdrop-blur-2xl
               sm:flex-row sm:items-center
             "
           >
@@ -545,7 +540,7 @@ export default function Listings({
                   items-center justify-center
                   rounded-xl
                   border border-[#D6BA78]/30
-                  bg-[#D6BA78]/10
+                  bg-[#D6BA78]/15
                 "
               >
                 <Search
@@ -562,7 +557,7 @@ export default function Listings({
                     mb-1 block
                     text-[10px] font-medium
                     uppercase tracking-[0.18em]
-                    text-white/55
+                    text-white/45
                   "
                 >
                   Search marketplace
@@ -585,7 +580,7 @@ export default function Listings({
               </div>
             </div>
 
-            {/* TRANSPARENT CLEAR BUTTON */}
+            {/* CLEAR SEARCH */}
 
             <button
               type="button"
@@ -594,17 +589,14 @@ export default function Listings({
                 group flex items-center
                 justify-center gap-3
                 rounded-xl
-                border border-[#D6BA78]/50
-                bg-[#D6BA78]/10
+                bg-[#D6BA78]
                 px-6 py-3.5
-                text-sm font-semibold
-                text-[#F2DFAD]
-                backdrop-blur-md
+                text-sm font-bold
+                text-[#102E35]
+                shadow-lg
                 transition-all duration-300
                 hover:-translate-y-0.5
-                hover:border-[#D6BA78]
-                hover:bg-[#D6BA78]
-                hover:text-[#102E35]
+                hover:bg-[#F0D99C]
                 active:scale-95
               "
             >
@@ -628,7 +620,7 @@ export default function Listings({
         </motion.div>
 
         {/* ==================================
-            TRANSPARENT FILTERS
+            FILTERS
         =================================== */}
 
         <div
@@ -673,16 +665,15 @@ export default function Listings({
                         border-[#D6BA78]
                         bg-[#D6BA78]
                         text-[#102E35]
-                        shadow-[0_4px_15px_rgba(214,186,120,0.25)]
+                        shadow-lg
                       `
                       : `
                         border-white/25
-                        bg-white/5
+                        bg-white/10
                         text-white/85
-                        backdrop-blur-md
+                        backdrop-blur-xl
                         hover:border-[#D6BA78]
-                        hover:bg-[#D6BA78]/15
-                        hover:text-[#F2DFAD]
+                        hover:bg-[#D6BA78]/20
                       `
                   }
                 `}
@@ -701,11 +692,10 @@ export default function Listings({
               ml-auto flex items-center
               gap-1.5 rounded-full
               border border-white/20
-              bg-white/5
+              bg-[#102E35]/40
               px-3 py-2
               text-xs font-medium
-              text-white
-              backdrop-blur-md
+              text-white backdrop-blur-xl
               sm:px-4 sm:text-sm
             "
           >
@@ -716,7 +706,11 @@ export default function Listings({
               "
             />
 
-            <span className="font-bold text-[#E6CB89]">
+            <span
+              className="
+                font-bold text-[#E6CB89]
+              "
+            >
               {filteredListings.length}
             </span>
 
@@ -737,9 +731,9 @@ export default function Listings({
               items-center justify-between
               gap-3 rounded-2xl
               border border-[#D6BA78]/30
-              bg-[#D6BA78]/10
+              bg-[#D6BA78]/15
               px-5 py-4
-              backdrop-blur-md
+              backdrop-blur-xl
             "
           >
             <p className="text-sm text-white">
@@ -801,7 +795,7 @@ export default function Listings({
           <p
             className="
               max-w-sm text-xs
-              leading-6 text-white/65
+              leading-6 text-white/60
               sm:text-right sm:text-sm
             "
           >
@@ -810,7 +804,7 @@ export default function Listings({
         </div>
 
         {/* ==================================
-            MODERN TRANSPARENT LISTINGS
+            MODERN LISTINGS GRID
             MOBILE: 2 COLUMNS
             TABLET: 2 COLUMNS
             DESKTOP: 3 COLUMNS
@@ -820,11 +814,9 @@ export default function Listings({
           layout
           className="
             grid grid-cols-2
-            items-stretch
-            gap-3
+            items-stretch gap-3
             sm:gap-5
-            lg:grid-cols-3
-            lg:gap-6
+            lg:grid-cols-3 lg:gap-6
           "
         >
           <AnimatePresence mode="popLayout">
@@ -852,55 +844,57 @@ export default function Listings({
                     delay: Math.min(index * 0.04, 0.2),
                   }}
                   className="
-                      group flex h-full
-                      flex-col overflow-hidden
+  group flex h-full
+  flex-col overflow-hidden
 
-                      rounded-2xl
-                      border border-white/20
+  rounded-[18px]
 
-                      bg-white/4.5
+  border border-white/25
 
-                      shadow-[0_8px_30px_rgba(0,0,0,0.10)]
+  bg-[#102E35]/30
 
-                      backdrop-blur-md
+  shadow-[0_8px_30px_rgba(0,0,0,0.12)]
 
-                      transition-all duration-500
+  backdrop-blur-xl
 
-                      hover:-translate-y-1.5
-                      hover:border-[#D6BA78]/65
+  transition-all duration-500
 
-                      hover:bg-white/8
+  hover:-translate-y-2
 
-                      hover:shadow-[0_20px_50px_rgba(0,0,0,0.25)]
+  hover:border-[#D6BA78]/80
 
-                      sm:rounded-[20px]
-                    "
+  hover:bg-[#102E35]/45
+
+  hover:shadow-[0_20px_50px_rgba(0,0,0,0.30)]
+
+  sm:rounded-[22px]
+"
                 >
                   {/* ==========================
-                        LISTING IMAGE
-                    =========================== */}
+                      LISTING IMAGE
+                  =========================== */}
 
                   <div
                     className="
-                        relative
-                        aspect-4/3
-                        overflow-hidden
-                        bg-[#102E35]/30
-                        sm:aspect-16/10
-                        lg:aspect-video
-                      "
+                      relative
+                      aspect-4/3
+                      overflow-hidden
+                      bg-[#E9EFEB]
+                      sm:aspect-16/10
+                      lg:aspect-video
+                    "
                   >
                     <img
                       src={item.image}
                       alt={item.title}
                       loading="lazy"
                       className="
-                          h-full w-full
-                          object-cover
-                          transition-transform
-                          duration-700
-                          group-hover:scale-105
-                        "
+                        h-full w-full
+                        object-cover
+                        transition-transform
+                        duration-700
+                        group-hover:scale-105
+                      "
                       onError={(event) => {
                         const image = event.currentTarget;
 
@@ -914,44 +908,42 @@ export default function Listings({
                       }}
                     />
 
-                    {/* SUBTLE IMAGE OVERLAY */}
+                    {/* IMAGE GRADIENT */}
 
                     <div
                       className="
-                          pointer-events-none
-                          absolute inset-0
-                          bg-linear-to-b
-                          from-black/10
-                          via-transparent
-                          to-black/15
-                        "
+                        pointer-events-none
+                        absolute inset-0
+                        bg-linear-to-b
+                        from-black/15
+                        via-transparent
+                        to-black/20
+                      "
                     />
 
                     {/* CATEGORY BADGE */}
 
                     <div
                       className="
-                          absolute left-2 top-2
-                          sm:left-3 sm:top-3
-                        "
+                        absolute left-2 top-2
+                        sm:left-3 sm:top-3
+                      "
                     >
                       <span
                         className="
-                            flex w-fit
-                            items-center gap-1
-                            rounded-full
-                            border border-white/50
-                            bg-white/90
-                            px-2 py-1
-                            text-[9px]
-                            font-semibold
-                            text-[#102E35]
-                            shadow-sm
-                            backdrop-blur-md
-                            sm:gap-1.5
-                            sm:px-3 sm:py-1.5
-                            sm:text-xs
-                          "
+                          flex w-fit
+                          items-center gap-1
+                          rounded-full
+                          bg-white/95
+                          px-2 py-1
+                          text-[9px]
+                          font-semibold
+                          text-[#102E35]
+                          shadow-sm backdrop-blur
+                          sm:gap-1.5
+                          sm:px-3 sm:py-1.5
+                          sm:text-xs
+                        "
                       >
                         {item.category === "House" ? (
                           <House size={13} />
@@ -975,21 +967,18 @@ export default function Listings({
                       }
                       aria-pressed={isFavorite}
                       className="
-                          absolute right-2 top-2
-                          flex h-8 w-8
-                          items-center justify-center
-                          rounded-full
-                          border border-white/40
-                          bg-white/90
-                          text-[#102E35]
-                          shadow-sm
-                          backdrop-blur-md
-                          transition-all duration-300
-                          hover:scale-110
-                          hover:bg-white
-                          sm:right-3 sm:top-3
-                          sm:h-10 sm:w-10
-                        "
+                        absolute right-2 top-2
+                        flex h-8 w-8
+                        items-center justify-center
+                        rounded-full
+                        bg-white/95
+                        text-[#102E35]
+                        shadow-sm backdrop-blur
+                        transition-all duration-300
+                        hover:scale-110
+                        sm:right-3 sm:top-3
+                        sm:h-10 sm:w-10
+                      "
                     >
                       <Heart
                         size={18}
@@ -1004,24 +993,23 @@ export default function Listings({
 
                     <div
                       className="
-                          absolute bottom-2 left-2
-                          sm:bottom-3 sm:left-3
-                        "
+                        absolute bottom-2 left-2
+                        sm:bottom-3 sm:left-3
+                      "
                     >
                       <span
                         className="
-                            rounded-full
-                            border border-[#D6BA78]/50
-                            bg-[#102E35]/70
-                            px-2 py-1
-                            text-[9px]
-                            font-medium
-                            text-[#F2DFAD]
-                            backdrop-blur-md
-                            sm:px-3
-                            sm:py-1.5
-                            sm:text-xs
-                          "
+                          rounded-md
+                          bg-[#102E35]/90
+                          px-2 py-1
+                          text-[9px]
+                          font-medium
+                          text-white
+                          backdrop-blur
+                          sm:px-3
+                          sm:py-1.5
+                          sm:text-xs
+                        "
                       >
                         For {item.type}
                       </span>
@@ -1031,63 +1019,59 @@ export default function Listings({
 
                     <div
                       className="
-                          absolute bottom-2 right-2
-                          rounded-full
-                          border border-white/20
-                          bg-black/20
-                          px-2 py-1
-                          text-[9px]
-                          font-medium
-                          text-white
-                          backdrop-blur-md
-                          sm:bottom-3 sm:right-3
-                        "
+                        absolute bottom-2 right-2
+                        rounded-md
+                        bg-black/30
+                        px-2 py-1
+                        text-[9px]
+                        font-medium
+                        text-white
+                        backdrop-blur
+                        sm:bottom-3 sm:right-3
+                      "
                     >
                       {String(index + 1).padStart(2, "0")}
                     </div>
                   </div>
 
                   {/* ==========================
-                        TRANSPARENT CARD BODY
-                    =========================== */}
+                      LISTING INFORMATION
+                  =========================== */}
 
                   <div
                     className="
-                        flex flex-1 flex-col
-
-                        bg-transparent
-
-                        p-3
-                        sm:p-5
-                        lg:p-5
-                      "
+                      flex flex-1 flex-col
+                      p-3
+                      sm:p-5
+                      lg:p-6
+                    "
                   >
-                    {/* PROPERTY / VEHICLE */}
+                    {/* PROPERTY TYPE */}
 
                     <div
                       className="
-                          mb-2 flex
-                          items-center gap-1.5
-                        "
+                        mb-2 flex
+                        items-center gap-1.5
+                      "
                     >
                       <span
                         className="
-                            h-1.5 w-1.5
-                            rounded-full
-                            bg-[#D6BA78]
-                          "
+                          h-1.5 w-1.5
+                          rounded-full
+                          bg-[#D6BA78]
+                        "
                       />
 
                       <p
                         className="
-                            text-[8px]
-                            font-semibold
-                            uppercase
-                            tracking-[0.12em]
-                            text-[#D6BA78]
-                            sm:text-[10px]
-                            sm:tracking-[0.18em]
-                          "
+                          text-[8px]
+                          font-semibold
+                          uppercase
+                          tracking-[0.12em]
+                          text-[#1D5C63]
+                          sm:text-[10px]
+                          sm:tracking-[0.18em]
+                        "
                       >
                         {item.category === "House" ? "Property" : "Vehicle"}
                       </p>
@@ -1097,23 +1081,23 @@ export default function Listings({
 
                     <h3
                       className="
-                          line-clamp-2
-                          min-h-9
+    line-clamp-2
+    min-h-9
 
-                          text-[14px]
-                          font-semibold
-                          leading-4.5
+    text-[14px]
+    font-semibold
+    leading-4.5
 
-                          text-white
+    text-white
 
-                          transition-colors duration-300
+    transition-colors duration-300
 
-                          group-hover:text-[#F2DFAD]
+    group-hover:text-[#D6BA78]
 
-                          sm:min-h-12
-                          sm:text-xl
-                          sm:leading-6
-                        "
+    sm:min-h-12
+    sm:text-xl
+    sm:leading-6
+  "
                     >
                       {item.title}
                     </h3>
@@ -1122,43 +1106,40 @@ export default function Listings({
 
                     <div
                       className="
-                          mt-2 flex items-center
-                          gap-1
-                          text-[10px]
-                          text-white/65
-                          sm:mt-3 sm:gap-2
-                          sm:text-sm
-                        "
+                        mt-2 flex items-center
+                        gap-1
+                        text-[10px]
+                        text-[#667477]
+                        sm:mt-3 sm:gap-2
+                        sm:text-sm
+                      "
                     >
                       <MapPin
                         size={15}
                         strokeWidth={1.8}
                         className="
-                            shrink-0
-                            text-[#D6BA78]
-                          "
+                          shrink-0
+                          text-[#1D5C63]
+                        "
                       />
 
                       <span className="truncate">{item.location}</span>
                     </div>
 
-                    {/* DESCRIPTION */}
+                    {/* DETAILS */}
 
                     <p
                       className="
-                          mt-2 line-clamp-2
-                          min-h-9
-
-                          text-[10px]
-                          leading-4.5
-
-                          text-white/65
-
-                          sm:mt-3
-                          sm:min-h-11
-                          sm:text-sm
-                          sm:leading-5.5
-                        "
+                        mt-2 line-clamp-2
+                        min-h-9
+                        text-[10px]
+                        leading-4.5
+                        text-[#697477]
+                        sm:mt-3
+                        sm:min-h-11
+                        sm:text-sm
+                        sm:leading-5.5
+                      "
                     >
                       {item.description || item.details}
                     </p>
@@ -1167,28 +1148,27 @@ export default function Listings({
 
                     <div
                       className="
-                          mt-3 flex items-center
-                          gap-1.5
-                          sm:mt-4 sm:gap-2
-                        "
+                        mt-3 flex items-center
+                        gap-1.5
+                        sm:mt-4 sm:gap-2
+                      "
                     >
                       <span
                         className="
-                            h-px w-4
-                            shrink-0
-                            bg-[#D6BA78]
-                            sm:w-6
-                          "
+                          h-px w-4
+                          bg-[#D6BA78]
+                          sm:w-6
+                        "
                       />
 
                       <p
                         className="
-                            truncate
-                            text-[9px]
-                            font-medium
-                            text-white/55
-                            sm:text-xs
-                          "
+                          truncate
+                          text-[9px]
+                          font-medium
+                          text-[#7A8587]
+                          sm:text-xs
+                        "
                       >
                         {item.details}
                       </p>
@@ -1198,31 +1178,28 @@ export default function Listings({
 
                     <div className="flex-1" />
 
-                    {/* TRANSPARENT DIVIDER */}
+                    {/* DIVIDER */}
 
                     <div
                       className="
-                          my-3 h-px
-                          bg-linear-to-r
-                          from-[#D6BA78]/50
-                          via-white/15
-                          to-transparent
-                          sm:my-4
-                        "
+                        my-3 h-px
+                        bg-[#E9ECEA]
+                        sm:my-4
+                      "
                     />
 
                     {/* PRICE LABEL */}
 
                     <p
                       className="
-                          text-[9px]
-                          font-medium
-                          uppercase
-                          tracking-[0.08em]
-                          text-white/50
-                          sm:text-[10px]
-                          sm:tracking-[0.15em]
-                        "
+                        text-[9px]
+                        font-medium
+                        uppercase
+                        tracking-[0.08em]
+                        text-[#8A9292]
+                        sm:text-[10px]
+                        sm:tracking-[0.15em]
+                      "
                     >
                       {item.type === "Sale" ? "Selling price" : "Rental price"}
                     </p>
@@ -1231,89 +1208,66 @@ export default function Listings({
 
                     <p
                       className="
-                          mt-1 wrap-break-word
-
-                          text-[13px]
-                          font-bold
-                          leading-tight
-
-                          text-[#F2DFAD]
-
-                          sm:text-lg
-                        "
+                        mt-1 wrap-break-word
+                        text-[13px]
+                        font-bold
+                        leading-tight
+                        text-[#1D5C63]
+                        sm:text-lg
+                      "
                     >
                       {item.priceLabel}
                     </p>
 
-                    {/* TRANSPARENT VIEW DETAILS */}
+                    {/* VIEW DETAILS */}
 
                     <Link
                       to={`/listing/${item.id}`}
                       className="
-                          group/link
-                          mt-3 flex w-full
-                          items-center
-                          justify-between
-                          gap-1
-
-                          rounded-lg
-
-                          border border-white/25
-
-                          bg-white/[0.035]
-
-                          px-2 py-2
-
-                          text-[10px]
-                          font-semibold
-                          text-white
-
-                          backdrop-blur-sm
-
-                          transition-all duration-300
-
-                          hover:border-[#D6BA78]
-
-                          hover:bg-[#D6BA78]
-
-                          hover:text-[#102E35]
-
-                          sm:mt-5
-                          sm:rounded-xl
-                          sm:px-4 sm:py-3
-                          sm:text-sm
-                        "
+                        group/link
+                        mt-3 flex w-full
+                        items-center
+                        justify-between
+                        gap-1
+                        rounded-lg
+                        border border-[#DDE5E2]
+                        bg-[#F8F9F6]
+                        px-2 py-2
+                        text-[10px]
+                        font-semibold
+                        text-[#1D5C63]
+                        transition-all duration-300
+                        hover:border-[#102E35]
+                        hover:bg-[#102E35]
+                        hover:text-white
+                        sm:mt-5
+                        sm:rounded-xl
+                        sm:px-4 sm:py-3
+                        sm:text-sm
+                      "
                     >
                       <span>View Details</span>
 
                       <span
                         className="
-                            flex h-5 w-5
-                            shrink-0
-                            items-center
-                            justify-center
-
-                            rounded-full
-
-                            bg-[#D6BA78]/15
-
-                            text-[#D6BA78]
-
-                            transition-all duration-300
-
-                            group-hover/link:bg-[#102E35]
-
-                            group-hover/link:text-white
-
-                            sm:h-7 sm:w-7
-                          "
+                          flex h-5 w-5
+                          shrink-0
+                          items-center justify-center
+                          rounded-full
+                          bg-[#D6BA78]/20
+                          text-[#A58A50]
+                          transition-all duration-300
+                          group-hover/link:bg-[#D6BA78]
+                          group-hover/link:text-[#102E35]
+                          sm:h-7 sm:w-7
+                        "
                       >
                         <ChevronRight
                           size={16}
                           className="
-                              transition-transform
-                              group-hover/link:translate-x-0.5
-                            "
+                            transition-transform
+                            group-hover/link:translate-x-0.5
+                          "
                         />
                       </span>
                     </Link>
@@ -1325,7 +1279,7 @@ export default function Listings({
         </motion.div>
 
         {/* ==================================
-            TRANSPARENT EMPTY STATE
+            EMPTY STATE
         =================================== */}
 
         {filteredListings.length === 0 && (
@@ -1334,19 +1288,13 @@ export default function Listings({
             animate={{ opacity: 1, y: 0 }}
             className="
               flex flex-col items-center
-
               rounded-[26px]
-
               border border-dashed
               border-white/30
-
-              bg-white/4.5
-
+              bg-[#102E35]/45
               px-6 py-16
               text-center
-
-              shadow-xl
-              backdrop-blur-md
+              shadow-2xl backdrop-blur-2xl
             "
           >
             {/* ICON */}
@@ -1355,12 +1303,9 @@ export default function Listings({
               className="
                 mb-6 flex h-20 w-20
                 items-center justify-center
-
                 rounded-full
-
                 border border-[#D6BA78]/40
-
-                bg-[#D6BA78]/10
+                bg-[#D6BA78]/15
               "
             >
               <SearchX size={36} strokeWidth={1.5} className="text-[#D6BA78]" />
@@ -1371,8 +1316,7 @@ export default function Listings({
             <h3
               className="
                 text-2xl font-semibold
-                text-white
-                md:text-3xl
+                text-white md:text-3xl
               "
             >
               No listings found.
@@ -1383,9 +1327,7 @@ export default function Listings({
             <p
               className="
                 mt-4 max-w-sm
-
                 text-sm leading-7
-
                 text-white/65
               "
             >
@@ -1401,28 +1343,15 @@ export default function Listings({
               className="
                 group mt-8 flex
                 items-center gap-3
-
                 rounded-full
-
-                border border-[#D6BA78]/60
-
-                bg-[#D6BA78]/10
-
+                bg-[#D6BA78]
                 px-7 py-3.5
-
-                text-sm font-semibold
-
-                text-[#F2DFAD]
-
-                backdrop-blur-md
-
+                text-sm font-bold
+                text-[#102E35]
                 transition-all duration-300
-
                 hover:-translate-y-1
-
-                hover:bg-[#D6BA78]
-
-                hover:text-[#102E35]
+                hover:bg-[#F0D99C]
+                hover:shadow-xl
               "
             >
               Explore all listings
@@ -1467,16 +1396,10 @@ export default function Listings({
             <div
               className="
                 flex h-12 w-12
-
                 items-center justify-center
-
                 rounded-full
-
                 border border-[#D6BA78]/40
-
                 bg-[#D6BA78]/10
-
-                backdrop-blur-sm
               "
             >
               <Sparkles size={20} className="text-[#D6BA78]" />
@@ -1497,11 +1420,8 @@ export default function Listings({
           <p
             className="
               mt-6 font-serif
-
               text-2xl italic
-
               text-[#F0D99C]
-
               md:text-3xl
             "
           >
@@ -1511,9 +1431,7 @@ export default function Listings({
           <p
             className="
               mt-3 text-[10px]
-
               uppercase tracking-[0.35em]
-
               text-white/45
             "
           >

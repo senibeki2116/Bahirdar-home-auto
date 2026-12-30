@@ -1,11 +1,11 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
-
+import AddListing from "./pages/AddListing";
 // ==========================================
 // PAGES
 // ==========================================
-
+import MyListings from "./pages/MyListings";
 import App from "./App";
 import ListingDetails from "./pages/ListingDetails";
 import ListProperty from "./pages/ListProperty";
@@ -33,10 +33,11 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
 
         {/* LIST YOUR PROPERTY */}
         <Route path="/list-property" element={<ListProperty />} />
-
+        <Route path="/add-listing" element={<AddListing />} />
         {/* OWNER DASHBOARD */}
         <Route path="/owner-dashboard" element={<OwnerDashboard />} />
-
+        <Route path="/my-listings" element={<MyListings />} />
+        <Route path="/add-listing" element={<AddListing />} />
         {/* UNKNOWN URLS */}
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>

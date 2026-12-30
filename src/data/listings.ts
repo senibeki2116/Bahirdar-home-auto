@@ -273,42 +273,196 @@ export const listings: Listing[] = [
 
 export const STORAGE_KEY = "tana-owner-listings";
 
-export const saveListing = (listing: OwnerListing): void => {
-  const saved = localStorage.getItem(STORAGE_KEY);
-  let ownerListings: OwnerListing[] = [];
+export const LISTINGS_UPDATED_EVENT = "tana-listings-updated";
 
-  if (saved) {
-    const parsed = JSON.parse(saved);
-
-    if (!Array.isArray(parsed)) {
-      throw new Error("Saved owner listings are invalid.");
-    }
-
-    ownerListings = parsed;
+// Safely access browser local storage
+const getStorage = (): Storage | null => {
+  if (typeof window === "undefined") {
+    return null;
   }
 
-  localStorage.setItem(
-    STORAGE_KEY,
-    JSON.stringify([...ownerListings, listing]),
-  );
+  try {
+    return window.localStorage;
+  } catch {
+    return null;
+  }
 };
 
-export const getListings = (): Listing[] => {
+// Notify the marketplace when listings change
+const notifyListingsUpdated = (): void => {
+  if (typeof window !== "undefined") {
+    window.dispatchEvent(new Event(LISTINGS_UPDATED_EVENT));
+  }
+};
+
+// Get listings published by property and car owners
+export const getOwnerListings = (): OwnerListing[] => {
+  const storage = getStorage();
+
+  if (!storage) {
+    return [];
+  }
+
   try {
-    const saved = localStorage.getItem(STORAGE_KEY);
+    const saved = storage.getItem(STORAGE_KEY);
 
     if (!saved) {
-      return listings;
+      return [];
     }
 
-    const ownerListings = JSON.parse(saved);
+    const parsed: unknown = JSON.parse(saved);
 
-    if (!Array.isArray(ownerListings)) {
-      return listings;
+    if (!Array.isArray(parsed)) {
+      return [];
     }
 
-    return [...listings, ...ownerListings];
-  } catch {
-    return listings;
+    return parsed.filter(
+      (item): item is OwnerListing =>
+        item !== null &&
+        typeof item === "object" &&
+        typeof item.id === "number" &&
+        typeof item.title === "string" &&
+        (item.category === "House" || item.category === "Car") &&
+        (item.type === "Sale" || item.type === "Rent") &&
+        typeof item.price === "number" &&
+        typeof item.priceLabel === "string" &&
+        typeof item.location === "string" &&
+        typeof item.image === "string" &&
+        typeof item.details === "string" &&
+        Array.isArray(item.images) &&
+        typeof item.ownerName === "string" &&
+        typeof item.phone === "string",
+    );
+  } catch (error) {
+    console.error("Could not load owner listings:", error);
+
+    return [];
   }
+};
+
+// Save a new listing published by an owner
+export const saveListing = (listing: OwnerListing): void => {
+  const storage = getStorage();
+
+  if (!storage) {
+    throw new Error("Local storage is unavailable in this browser.");
+  }
+
+  if (!Number.isFinite(listing.id)) {
+    throw new Error("Listing ID is invalid.");
+  }
+
+  const ownerListings = getOwnerListings();
+
+  // Prevent duplicate listing IDs
+  const existingIds = new Set(
+    [...listings, ...ownerListings].map((item) => item.id),
+  );
+
+  if (existingIds.has(listing.id)) {
+    throw new Error("This listing ID already exists. Please try again.");
+  }
+
+  // Make sure the listing has a usable main image
+  const normalizedListing: OwnerListing = {
+    ...listing,
+    image: listing.image || listing.images[0] || "",
+    images:
+      listing.images.length > 0
+        ? listing.images
+        : listing.image
+          ? [listing.image]
+          : [],
+  };
+
+  try {
+    storage.setItem(
+      STORAGE_KEY,
+      JSON.stringify([...ownerListings, normalizedListing]),
+    );
+  } catch (error) {
+    console.error("Could not save listing:", error);
+
+    throw new Error(
+      "Unable to publish your listing. Your images may be too large for browser storage.",
+    );
+  }
+
+  notifyListingsUpdated();
+};
+
+// Get all marketplace listings
+// Newly published owner listings appear first
+export const getListings = (): Listing[] => {
+  const ownerListings = getOwnerListings();
+
+  return [...ownerListings, ...listings];
+};
+
+// Find one listing by ID
+// Works for both original and owner listings
+export const getListingById = (id: string | number): Listing | undefined => {
+  return getListings().find((item) => String(item.id) === String(id));
+};
+
+// Create a unique numeric ID for new listings
+export const generateListingId = (): number => {
+  const existingIds = new Set(getListings().map((item) => item.id));
+
+  let id = Date.now();
+
+  while (existingIds.has(id)) {
+    id += 1;
+  }
+
+  return id;
+};
+
+// Delete an owner listing
+// Original demo listings cannot be deleted here
+export const deleteOwnerListing = (id: number): boolean => {
+  const storage = getStorage();
+
+  if (!storage) {
+    return false;
+  }
+
+  const ownerListings = getOwnerListings();
+
+  const updatedListings = ownerListings.filter((item) => item.id !== id);
+
+  if (updatedListings.length === ownerListings.length) {
+    return false;
+  }
+
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(updatedListings));
+
+    notifyListingsUpdated();
+
+    return true;
+  } catch (error) {
+    console.error("Could not delete listing:", error);
+
+    return false;
+  }
+};
+
+// Format Ethiopian Birr prices
+export const formatPrice = (
+  price: number,
+  category: Listing["category"],
+  type: Listing["type"],
+): string => {
+  const formatted = new Intl.NumberFormat("en-US").format(price);
+
+  if (type === "Sale") {
+    return `ETB ${formatted}`;
+  }
+
+  if (category === "House") {
+    return `ETB ${formatted} / month`;
+  }
+
+  return `ETB ${formatted} / day`;
 };

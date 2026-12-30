@@ -1,7 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-
 import { Link } from "react-router-dom";
-
 import { motion, AnimatePresence } from "framer-motion";
 
 import {
@@ -19,46 +17,32 @@ import {
   Search,
   Sparkles,
   Trash2,
+  Pencil,
   X,
   ImageOff,
   ClipboardList,
   KeyRound,
 } from "lucide-react";
 
+import {
+  getOwnerListings,
+  deleteOwnerListing,
+  formatPrice,
+  LISTINGS_UPDATED_EVENT,
+} from "../data/listings";
+
+import type { OwnerListing } from "../data/listings";
+
 // ==========================================
 // TYPES
 // ==========================================
 
-type Category = "House" | "Car";
-
-type ListingType = "Sale" | "Rent";
-
 type FilterCategory = "All" | "House" | "Car";
-
 type FilterType = "All" | "Sale" | "Rent";
-
-interface OwnerListing {
-  id: number;
-  title: string;
-  category: Category;
-  type: ListingType;
-  price: number;
-  priceLabel: string;
-  location: string;
-  description: string;
-  details: string;
-  ownerName: string;
-  phone: string;
-  image: string;
-  images: string[];
-  createdAt?: string;
-}
 
 // ==========================================
 // CONSTANTS
 // ==========================================
-
-const STORAGE_KEY = "tana-user-listings";
 
 const filters: FilterCategory[] = ["All", "House", "Car"];
 
@@ -68,48 +52,15 @@ const typeFilters: FilterType[] = ["All", "Sale", "Rent"];
 // HELPER FUNCTIONS
 // ==========================================
 
-function getOwnerListings(): OwnerListing[] {
-  try {
-    const stored = localStorage.getItem(STORAGE_KEY);
-
-    if (!stored) return [];
-
-    const parsed = JSON.parse(stored);
-
-    return Array.isArray(parsed) ? parsed : [];
-  } catch {
-    return [];
-  }
-}
-
-function formatDate(date?: string) {
-  if (!date) return "Recently added";
-
-  const parsed = new Date(date);
-
-  if (Number.isNaN(parsed.getTime())) {
-    return "Recently added";
-  }
-
-  return parsed.toLocaleDateString("en-GB", {
-    day: "numeric",
-    month: "short",
-    year: "numeric",
-  });
-}
-
 function getPrice(listing: OwnerListing) {
-  if (listing.priceLabel) {
-    return listing.priceLabel;
-  }
-
-  return `ETB ${Number(listing.price || 0).toLocaleString("en-US")}${
-    listing.type === "Rent" ? " / month" : ""
-  }`;
+  return (
+    listing.priceLabel ||
+    formatPrice(listing.price, listing.category, listing.type)
+  );
 }
 
 // ==========================================
-// ANIMATION
+// ANIMATIONS
 // ==========================================
 
 const containerVariants = {
@@ -172,12 +123,12 @@ export default function MyListings() {
 
     window.scrollTo(0, 0);
 
-    window.addEventListener("tana-listings-updated", refreshListings);
+    window.addEventListener(LISTINGS_UPDATED_EVENT, refreshListings);
 
     window.addEventListener("storage", refreshListings);
 
     return () => {
-      window.removeEventListener("tana-listings-updated", refreshListings);
+      window.removeEventListener(LISTINGS_UPDATED_EVENT, refreshListings);
 
       window.removeEventListener("storage", refreshListings);
     };
@@ -210,7 +161,7 @@ export default function MyListings() {
       const matchesType = type === "All" || item.type === type;
 
       const searchText =
-        `${item.title} ${item.location} ${item.details}`.toLowerCase();
+        `${item.title} ${item.location} ${item.details} ${item.ownerName}`.toLowerCase();
 
       const matchesSearch = searchText.includes(search.trim().toLowerCase());
 
@@ -225,29 +176,21 @@ export default function MyListings() {
   const handleDelete = () => {
     if (deleteId === null) return;
 
-    const updatedListings = getOwnerListings().filter(
-      (item) => item.id !== deleteId,
-    );
+    const deleted = deleteOwnerListing(deleteId);
 
-    try {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(updatedListings));
+    if (deleted) {
+      setListings(getOwnerListings());
 
-      setListings(updatedListings);
-
-      setDeleteId(null);
-
-      setMessage("Your listing has been removed.");
-
-      window.dispatchEvent(new Event("tana-listings-updated"));
-
-      window.setTimeout(() => {
-        setMessage("");
-      }, 3500);
-    } catch {
-      setMessage("Could not remove the listing.");
-
-      setDeleteId(null);
+      setMessage("Your listing has been removed successfully.");
+    } else {
+      setMessage("Could not remove your listing. Please try again.");
     }
+
+    setDeleteId(null);
+
+    window.setTimeout(() => {
+      setMessage("");
+    }, 3500);
   };
 
   const clearFilters = () => {
@@ -267,24 +210,28 @@ export default function MyListings() {
       description: "Everything you've published",
       icon: LayoutGrid,
     },
+
     {
       title: "Houses",
       value: totalHouses,
       description: "Homes and properties",
       icon: Home,
     },
+
     {
       title: "Cars",
       value: totalCars,
       description: "Cars and vehicles",
       icon: CarFront,
     },
+
     {
       title: "For sale",
       value: totalSale,
       description: "Available to purchase",
       icon: CircleDollarSign,
     },
+
     {
       title: "For rent",
       value: totalRent,
@@ -342,7 +289,7 @@ export default function MyListings() {
 
         <div className="pointer-events-none absolute -right-20 -top-24 h-105 w-105 rounded-full border border-[#D6BA78]/10" />
 
-        <div className="pointer-events-none absolute right-4 top-0 h-80 w-[320px] rounded-full border border-[#D6BA78]/5" />
+        <div className="pointer-events-none absolute right-4 top-0 h-80 w-80 rounded-full border border-[#D6BA78]/5" />
 
         <div className="pointer-events-none absolute bottom-0 left-0 h-40 w-full bg-linear-to-t from-[#0B2228]/40 to-transparent" />
 
@@ -386,7 +333,6 @@ export default function MyListings() {
                 >
                   <Plus
                     size={19}
-                    strokeWidth={2}
                     className="transition group-hover:rotate-90"
                   />
                   Create a new listing
@@ -572,9 +518,11 @@ export default function MyListings() {
               )}
             </div>
 
-            {/* CATEGORY FILTER */}
+            {/* FILTERS */}
 
             <div className="flex flex-wrap gap-3">
+              {/* CATEGORY */}
+
               <div className="flex gap-1 rounded-2xl bg-[#F3F0E8] p-1.5">
                 {filters.map((item) => {
                   const active = category === item;
@@ -601,7 +549,7 @@ export default function MyListings() {
                 })}
               </div>
 
-              {/* SALE / RENT FILTER */}
+              {/* SALE / RENT */}
 
               <div className="flex gap-1 rounded-2xl bg-[#F3F0E8] p-1.5">
                 {typeFilters.map((item) => {
@@ -627,7 +575,7 @@ export default function MyListings() {
             </div>
           </div>
 
-          {/* FILTER RESULT */}
+          {/* FILTER RESULTS */}
 
           <div className="mt-4 flex items-center justify-between gap-3 border-t border-[#102E35]/8 pt-4">
             <p className="text-xs text-[#102E35]/45">
@@ -652,6 +600,7 @@ export default function MyListings() {
 
         {/* ===================================
             LISTING CARDS
+            TWO COLUMNS
         =================================== */}
 
         <AnimatePresence mode="wait">
@@ -707,7 +656,7 @@ export default function MyListings() {
                         For {listing.type}
                       </span>
 
-                      {/* DELETE BUTTON */}
+                      {/* DELETE */}
 
                       <button
                         type="button"
@@ -741,10 +690,13 @@ export default function MyListings() {
                           </p>
                         </div>
 
-                        <span className="text-[10px] text-[#102E35]/35">
-                          {formatDate(listing.createdAt)}
+                        <span className="flex items-center gap-1 text-[10px] text-[#1D5C63]/70">
+                          <Check size={13} />
+                          Published locally
                         </span>
                       </div>
+
+                      {/* TITLE */}
 
                       <h3 className="mt-4 wrap-break-word font-serif text-2xl leading-tight md:text-3xl">
                         {listing.title}
@@ -752,12 +704,14 @@ export default function MyListings() {
                         <span className="text-[#D6BA78]">.</span>
                       </h3>
 
+                      {/* LOCATION */}
+
                       <p className="mt-3 flex items-center gap-2 text-xs text-[#102E35]/45">
                         <MapPin size={15} strokeWidth={1.6} />
                         {listing.location}, Ethiopia
                       </p>
 
-                      {/* QUICK DETAILS */}
+                      {/* DETAILS */}
 
                       {listing.details && (
                         <p className="mt-4 line-clamp-2 rounded-xl bg-[#F8F7F3] px-3 py-3 text-[11px] leading-5 text-[#102E35]/55">
@@ -779,23 +733,33 @@ export default function MyListings() {
                         {getPrice(listing)}
                       </p>
 
-                      {/* ACTIONS */}
+                      {/* ==========================
+                          ACTION BUTTONS
+                      ========================== */}
 
-                      <div className="mt-6 flex items-center justify-between gap-3">
+                      <div className="mt-6 grid grid-cols-2 gap-3">
+                        {/* VIEW DETAILS */}
+
                         <Link
                           to={`/listing/${listing.id}`}
-                          className="group/link flex items-center gap-3 text-xs font-semibold text-[#102E35]/60 transition hover:text-[#102E35]"
+                          className="group/link inline-flex items-center justify-center gap-2 rounded-full bg-[#102E35] px-4 py-3 text-xs font-semibold text-white transition duration-300 hover:bg-[#1D5C63]"
                         >
                           View details
-                          <span className="flex h-10 w-10 items-center justify-center rounded-full bg-[#D6BA78] text-[#102E35] transition group-hover/link:rotate-12">
-                            <ArrowUpRight size={19} strokeWidth={1.8} />
-                          </span>
+                          <ArrowUpRight
+                            size={17}
+                            className="text-[#D6BA78] transition group-hover/link:-translate-y-0.5 group-hover/link:translate-x-0.5"
+                          />
                         </Link>
 
-                        <span className="flex items-center gap-1.5 text-[10px] text-[#1D5C63]/70">
-                          <Check size={13} />
-                          Published locally
-                        </span>
+                        {/* EDIT LISTING */}
+
+                        <Link
+                          to={`/edit-listing/${listing.id}`}
+                          className="inline-flex items-center justify-center gap-2 rounded-full border border-[#D6BA78]/60 bg-[#D6BA78]/10 px-4 py-3 text-xs font-semibold text-[#102E35] transition duration-300 hover:bg-[#D6BA78] hover:text-[#102E35]"
+                        >
+                          <Pencil size={16} strokeWidth={1.8} />
+                          Edit
+                        </Link>
                       </div>
                     </div>
                   </motion.article>
@@ -877,7 +841,7 @@ export default function MyListings() {
                   className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#102E35] px-7 py-4 text-xs font-semibold text-white transition hover:bg-[#1D5C63]"
                 >
                   Clear all filters
-                  <ArrowRight size={18} className="text-[#D6BA78]" />
+                  <ArrowRight size={18} />
                 </button>
               )}
             </motion.div>
@@ -988,6 +952,8 @@ export default function MyListings() {
               onClick={(e) => e.stopPropagation()}
               className="w-full max-w-md rounded-4xl bg-[#F8F7F3] p-7 shadow-2xl md:p-9"
             >
+              {/* MODAL ICON */}
+
               <div className="flex items-center justify-between">
                 <span className="flex h-16 w-16 items-center justify-center rounded-2xl bg-[#F3EDE0] text-[#9A7941]">
                   <Trash2 size={29} strokeWidth={1.5} />
@@ -1002,6 +968,8 @@ export default function MyListings() {
                   <X size={20} />
                 </button>
               </div>
+
+              {/* MODAL CONTENT */}
 
               <p className="mt-8 text-[10px] font-bold uppercase tracking-[0.25em] text-[#9A7941]">
                 A little change of plans
@@ -1019,6 +987,8 @@ export default function MyListings() {
                 This listing will be removed from your marketplace in this
                 browser. This action cannot be undone.
               </p>
+
+              {/* MODAL BUTTONS */}
 
               <div className="mt-8 flex gap-3">
                 <button
@@ -1044,7 +1014,7 @@ export default function MyListings() {
       </AnimatePresence>
 
       {/* =====================================
-          SUCCESS MESSAGE
+          SUCCESS NOTIFICATION
       ===================================== */}
 
       <AnimatePresence>

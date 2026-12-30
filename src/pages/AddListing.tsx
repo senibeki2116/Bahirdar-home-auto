@@ -5,6 +5,7 @@ import type { FormEvent } from "react";
 import { Link, useNavigate } from "react-router-dom";
 
 import { motion, AnimatePresence } from "framer-motion";
+import { saveListing, generateListingId } from "../data/listings";
 
 import {
   ArrowLeft,
@@ -212,7 +213,9 @@ export default function AddListing() {
       return;
     }
 
-    if (!Number.isFinite(Number(price)) || Number(price) <= 0) {
+    const numericPrice = Number(price);
+
+    if (!Number.isFinite(numericPrice) || numericPrice <= 0) {
       setError("Please enter a valid price.");
       return;
     }
@@ -225,44 +228,26 @@ export default function AddListing() {
     setPublishing(true);
 
     try {
-      const existing = JSON.parse(
-        localStorage.getItem("tana-user-listings") || "[]",
-      );
-
-      const id = Date.now();
+      const id = generateListingId();
 
       const listing = {
         id,
         title: title.trim(),
         category,
         type,
-        price: Number(price),
-
+        price: numericPrice,
         priceLabel: formattedPrice,
-
         location,
-
         description: description.trim(),
-
         details: details.trim() || description.trim(),
-
         ownerName: ownerName.trim(),
-
         phone: phone.trim(),
-
         image: images[0],
-
         images,
-
-        createdAt: new Date().toISOString(),
       };
 
-      localStorage.setItem(
-        "tana-user-listings",
-        JSON.stringify([listing, ...existing]),
-      );
-
-      window.dispatchEvent(new Event("tana-listings-updated"));
+      // Save through the centralized listing system
+      saveListing(listing);
 
       setPublishedId(id);
 
@@ -270,7 +255,9 @@ export default function AddListing() {
         top: 0,
         behavior: "smooth",
       });
-    } catch {
+    } catch (error) {
+      console.error("Could not publish listing:", error);
+
       setError(
         "Could not save your listing. Browser storage may be full. Try smaller photos.",
       );

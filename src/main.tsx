@@ -1,15 +1,25 @@
 import React from "react";
 import ReactDOM from "react-dom/client";
+
 import { BrowserRouter, Navigate, Routes, Route } from "react-router-dom";
-import AddListing from "./pages/AddListing";
+
 // ==========================================
 // PAGES
 // ==========================================
-import MyListings from "./pages/MyListings";
+
 import App from "./App";
+
 import ListingDetails from "./pages/ListingDetails";
+
 import ListProperty from "./pages/ListProperty";
+
+import AddListing from "./pages/AddListing";
+
+import MyListings from "./pages/MyListings";
+
 import OwnerDashboard from "./pages/OwnerDashboard";
+
+import EditListing from "./pages/EditListing";
 
 // ==========================================
 // GLOBAL STYLES
@@ -25,20 +35,40 @@ ReactDOM.createRoot(document.getElementById("root")!).render(
   <React.StrictMode>
     <BrowserRouter>
       <Routes>
-        {/* HOMEPAGE */}
+        {/* ================================== */}
+        {/* PUBLIC MARKETPLACE */}
+        {/* ================================== */}
+
         <Route path="/" element={<App />} />
 
-        {/* HOUSE AND CAR LISTING DETAILS */}
         <Route path="/listing/:id" element={<ListingDetails />} />
 
-        {/* LIST YOUR PROPERTY */}
+        {/* ================================== */}
+        {/* SELLER LISTING MANAGEMENT */}
+        {/* ================================== */}
+
         <Route path="/list-property" element={<ListProperty />} />
+
         <Route path="/add-listing" element={<AddListing />} />
-        {/* OWNER DASHBOARD */}
-        <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+
         <Route path="/my-listings" element={<MyListings />} />
-        <Route path="/add-listing" element={<AddListing />} />
-        {/* UNKNOWN URLS */}
+
+        {/* ================================== */}
+        {/* EDIT LISTING */}
+        {/* ================================== */}
+
+        <Route path="/edit-listing/:id" element={<EditListing />} />
+
+        {/* ================================== */}
+        {/* OWNER DASHBOARD */}
+        {/* ================================== */}
+
+        <Route path="/owner-dashboard" element={<OwnerDashboard />} />
+
+        {/* ================================== */}
+        {/* UNKNOWN ROUTES */}
+        {/* ================================== */}
+
         <Route path="*" element={<Navigate to="/" replace />} />
       </Routes>
     </BrowserRouter>

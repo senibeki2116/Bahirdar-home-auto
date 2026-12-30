@@ -466,3 +466,59 @@ export const formatPrice = (
 
   return `ETB ${formatted} / day`;
 };
+// ==========================================
+// UPDATE OWNER LISTING
+// ==========================================
+
+export const updateOwnerListing = (
+  id: number,
+  updatedListing: OwnerListing,
+): boolean => {
+  const storage = getStorage();
+
+  if (!storage) {
+    throw new Error("Local storage is unavailable in this browser.");
+  }
+
+  const ownerListings = getOwnerListings();
+
+  const existingListing = ownerListings.find((item) => item.id === id);
+
+  if (!existingListing) {
+    return false;
+  }
+
+  // Preserve the original listing ID
+  const normalizedListing: OwnerListing = {
+    ...updatedListing,
+    id: existingListing.id,
+
+    image: updatedListing.image || updatedListing.images[0] || "",
+
+    images:
+      updatedListing.images.length > 0
+        ? updatedListing.images
+        : updatedListing.image
+          ? [updatedListing.image]
+          : [],
+  };
+
+  const updatedListings = ownerListings.map((item) =>
+    item.id === id ? normalizedListing : item,
+  );
+
+  try {
+    storage.setItem(STORAGE_KEY, JSON.stringify(updatedListings));
+  } catch (error) {
+    console.error("Could not update listing:", error);
+
+    throw new Error(
+      "Unable to update your listing. Your images may be too large for browser storage.",
+    );
+  }
+
+  // Refresh marketplace listeners
+  notifyListingsUpdated();
+
+  return true;
+};

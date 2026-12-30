@@ -28,16 +28,23 @@ type NavigationItem = "Home" | "Houses" | "Cars" | "About";
 
 function App() {
   const [menuOpen, setMenuOpen] = useState(false);
+
   const [activeNav, setActiveNav] = useState<NavigationItem | "">("Home");
 
   const [searchInput, setSearchInput] = useState("");
+
   const [selectedCategory, setSelectedCategory] = useState<Category>("All");
 
   const [submittedSearch, setSubmittedSearch] = useState("");
+
   const [submittedCategory, setSubmittedCategory] =
     useState<ListingFilter>("All");
 
   const [searchVersion, setSearchVersion] = useState(0);
+
+  // ==========================================
+  // SERVICES
+  // ==========================================
 
   const services = [
     {
@@ -171,10 +178,22 @@ function App() {
   };
 
   const navigationItems = [
-    { label: "Home" as NavigationItem, icon: Compass },
-    { label: "Houses" as NavigationItem, icon: Building2 },
-    { label: "Cars" as NavigationItem, icon: CarFront },
-    { label: "About" as NavigationItem, icon: Sparkles },
+    {
+      label: "Home" as NavigationItem,
+      icon: Compass,
+    },
+    {
+      label: "Houses" as NavigationItem,
+      icon: Building2,
+    },
+    {
+      label: "Cars" as NavigationItem,
+      icon: CarFront,
+    },
+    {
+      label: "About" as NavigationItem,
+      icon: Sparkles,
+    },
   ];
 
   // ==========================================
@@ -184,10 +203,10 @@ function App() {
   return (
     <div
       id="home"
-      className="relative min-h-screen scroll-smooth bg-[#F8F7F3] text-[#102E35]"
+      className="relative min-h-screen w-full overflow-x-hidden bg-[#F8F7F3]"
     >
       {/* ======================================
-          PREMIUM FLOATING NAVBAR
+          PREMIUM TRANSPARENT FLOATING NAVBAR
       ======================================= */}
 
       <header
@@ -204,17 +223,17 @@ function App() {
           className="
             mx-auto w-full max-w-[1600px]
             rounded-[28px]
-            border border-white/60
-            bg-[#F8F7F3]/90
-            shadow-[0_10px_40px_rgba(0,0,0,0.15)]
-            backdrop-blur-2xl
+            border border-white/20
+            bg-[#102E35]/25
+            shadow-[0_8px_32px_rgba(0,0,0,0.12)]
+            backdrop-blur-md
             transition-all duration-300
             lg:rounded-full
           "
         >
           <div
             className="
-              flex h-18.5
+              flex h-[74px]
               items-center justify-between
               px-4 sm:px-7 lg:px-8
             "
@@ -243,7 +262,11 @@ function App() {
                 <Building2
                   size={21}
                   strokeWidth={1.7}
-                  className="text-[#102E35]"
+                  className="
+                    text-[#D6BA78]
+                    transition-colors
+                    group-hover:text-[#102E35]
+                  "
                 />
 
                 <span
@@ -262,9 +285,9 @@ function App() {
                     className="
                       text-[31px] font-black
                       leading-none tracking-[-0.09em]
-                      text-[#102E35]
+                      text-white
                       transition-colors
-                      group-hover:text-[#1D5C63]
+                      group-hover:text-[#D6BA78]
                     "
                   >
                     TANA
@@ -285,7 +308,7 @@ function App() {
                     mt-1 block text-[7px]
                     font-bold uppercase
                     tracking-[0.24em]
-                    text-[#1D5C63]/70
+                    text-white/60
                   "
                 >
                   Bahir Dar
@@ -300,13 +323,15 @@ function App() {
               className="
                 hidden items-center gap-1
                 rounded-full
-                border border-[#102E35]/5
-                bg-white/50 p-1.5
+                border border-white/10
+                bg-white/[0.06] p-1.5
+                backdrop-blur-sm
                 md:flex
               "
             >
               {navigationItems.map((item) => {
                 const Icon = item.icon;
+
                 const active = activeNav === item.label;
 
                 return (
@@ -325,7 +350,7 @@ function App() {
                       ${
                         active
                           ? "bg-[#102E35] text-white shadow-md"
-                          : "text-[#102E35]/70 hover:bg-[#D6BA78]/15 hover:text-[#102E35]"
+                          : "text-white/80 hover:bg-white/10 hover:text-white"
                       }
                     `}
                   >
@@ -335,7 +360,7 @@ function App() {
                       className={
                         active
                           ? "text-[#D6BA78]"
-                          : "text-[#1D5C63] group-hover:text-[#A58A50]"
+                          : "text-white/70 group-hover:text-[#D6BA78]"
                       }
                     />
 
@@ -355,7 +380,7 @@ function App() {
               })}
             </nav>
 
-            {/* EXPLORE BUTTON */}
+            {/* EXPLORE LISTINGS BUTTON */}
 
             <button
               type="button"
@@ -371,10 +396,10 @@ function App() {
                 bg-[#102E35]
                 py-2 pl-5 pr-2
                 text-white
-                shadow-[0_5px_15px_rgba(16,46,53,0.15)]
+                shadow-[0_5px_15px_rgba(0,0,0,0.15)]
                 transition-all duration-300
                 hover:-translate-y-0.5
-                hover:border-[#1D5C63]
+                hover:border-[#D6BA78]
                 hover:bg-[#1D5C63]
                 active:scale-95
                 md:flex lg:gap-4 lg:pl-6
@@ -408,8 +433,9 @@ function App() {
                 flex h-11 w-11
                 items-center justify-center
                 rounded-full
-                border border-[#102E35]/10
-                bg-white/60 text-[#102E35]
+                border border-white/20
+                bg-white/10 text-white
+                backdrop-blur-md
                 transition-all duration-300
                 hover:border-[#D6BA78]
                 hover:bg-[#D6BA78]/20
@@ -424,7 +450,9 @@ function App() {
             </button>
           </div>
 
-          {/* MOBILE NAVIGATION */}
+          {/* ==================================
+              TRANSPARENT MOBILE NAVIGATION
+          =================================== */}
 
           {menuOpen && (
             <nav
@@ -432,8 +460,11 @@ function App() {
               className="
                 mx-3 mb-3 flex flex-col gap-2
                 rounded-[22px]
-                border border-[#102E35]/5
-                bg-white/70 p-3 md:hidden
+                border border-white/15
+                bg-[#102E35]/85 p-3
+                text-white
+                backdrop-blur-xl
+                md:hidden
               "
             >
               <div className="px-4 py-3">
@@ -441,17 +472,20 @@ function App() {
                   className="
                     text-[10px] font-semibold
                     uppercase tracking-[0.25em]
-                    text-[#A58A50]
+                    text-[#D6BA78]
                   "
                 >
                   Discover Bahir Dar
                 </p>
 
-                <p className="mt-1 text-lg font-semibold">Where to next?</p>
+                <p className="mt-1 text-lg font-semibold text-white">
+                  Where to next?
+                </p>
               </div>
 
               {navigationItems.map((item) => {
                 const Icon = item.icon;
+
                 const active = activeNav === item.label;
 
                 return (
@@ -467,8 +501,8 @@ function App() {
                       transition-all duration-300
                       ${
                         active
-                          ? "bg-[#102E35] text-white"
-                          : "text-[#102E35] hover:bg-[#D6BA78]/15"
+                          ? "bg-white/15 text-white"
+                          : "text-white/75 hover:bg-white/10 hover:text-white"
                       }
                     `}
                   >
@@ -480,8 +514,8 @@ function App() {
                           rounded-lg
                           ${
                             active
-                              ? "bg-white/10 text-[#D6BA78]"
-                              : "bg-[#E9EFEB] text-[#1D5C63]"
+                              ? "bg-[#D6BA78]/20 text-[#D6BA78]"
+                              : "bg-white/10 text-white/70"
                           }
                         `}
                       >
@@ -559,7 +593,6 @@ function App() {
 
       {/* ======================================
           MARKETPLACE + LISTINGS
-          SINGLE BACKGROUND — NO BLACK GAP
       ======================================= */}
 
       <div className="relative isolate overflow-hidden bg-[#102E35]">
@@ -570,11 +603,11 @@ function App() {
           className="
             relative isolate overflow-hidden
             bg-[#102E35]
-            pt-24 md:pt-32
-            pb-0 mb-0
+            pb-0 pt-24
+            md:pt-32
           "
         >
-          {/* CAR BACKGROUND */}
+          {/* BACKGROUND IMAGE */}
 
           <div
             aria-hidden="true"
@@ -606,7 +639,7 @@ function App() {
             className="
               pointer-events-none
               absolute inset-0 z-10
-              bg-linear-to-b
+              bg-gradient-to-b
               from-[#102E35]/60
               via-[#102E35]/10
               to-[#102E35]
@@ -704,7 +737,7 @@ function App() {
                       hover:shadow-[0_20px_50px_rgba(0,0,0,0.25)]
                     "
                   >
-                    {/* CARD NUMBER */}
+                    {/* NUMBER */}
 
                     <span
                       className="
@@ -804,20 +837,16 @@ function App() {
               })}
             </div>
 
-            {/* ==================================
-                BOTTOM SIGNATURE
-                CONTROLLED BOTTOM SPACING
-            =================================== */}
+            {/* BOTTOM SIGNATURE */}
 
             <div
               className="
-                mt-12
-                flex flex-wrap
+                mt-12 flex flex-wrap
                 items-center justify-between
                 gap-5
                 border-t border-white/20
-                pt-6 pb-8
-                md:pt-7 md:pb-10
+                pb-8 pt-6
+                md:pb-10 md:pt-7
               "
             >
               <div className="flex items-center gap-2">
@@ -858,8 +887,6 @@ function App() {
 
         {/* ======================================
             FEATURED LISTINGS
-            IMMEDIATELY AFTER MARKETPLACE
-            NO EXTRA WRAPPER SPACING
         ======================================= */}
 
         <Listings
@@ -879,8 +906,7 @@ function App() {
           relative isolate
           overflow-hidden
           bg-[#F8F7F3]
-          py-24
-          md:py-32
+          py-24 md:py-32
         "
       >
         {/* DECORATIVE CIRCLES */}
@@ -890,7 +916,8 @@ function App() {
           className="
             pointer-events-none
             absolute -right-32 -top-32
-            h-125 w-125 rounded-full
+            h-[500px] w-[500px]
+            rounded-full
             border border-[#1D5C63]/10
           "
         />
@@ -900,7 +927,8 @@ function App() {
           className="
             pointer-events-none
             absolute -right-16 -top-16
-            h-100 w-100 rounded-full
+            h-[400px] w-[400px]
+            rounded-full
             border border-[#1D5C63]/10
           "
         />
@@ -986,8 +1014,8 @@ function App() {
 
             <p
               className="
-                mt-5 text-base
-                leading-relaxed text-gray-500
+                mt-5 text-base leading-relaxed
+                text-gray-500
               "
             >
               Discover properties, find your next ride, and connect with local
@@ -1031,7 +1059,7 @@ function App() {
       </section>
 
       {/* ======================================
-          FOOTER
+          FOOTER — UNCHANGED
       ======================================= */}
 
       <Footer />

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
 import { Link, useParams } from "react-router-dom";
-import { motion } from "framer-motion";
+import { motion, AnimatePresence } from "framer-motion";
 
 import {
   ArrowLeft,
@@ -12,7 +12,7 @@ import {
   Phone,
   MessageCircle,
   Home,
-  Car,
+  CarFront,
   ShieldCheck,
   CalendarDays,
   Check,
@@ -20,10 +20,8 @@ import {
   ChevronLeft,
   ImageOff,
   Camera,
-  Sparkles,
-  Volume2,
-  VolumeX,
-  Images,
+  X,
+  Grid3X3,
 } from "lucide-react";
 
 import { getListings } from "../data/listings";
@@ -39,35 +37,51 @@ export default function ListingDetails() {
   // STATES
   // ==========================================
 
-  const [savedIds, setSavedIds] = useState<number[]>([]);
+  const [savedIds, setSavedIds] = useState<number[]>(() => {
+    try {
+      return JSON.parse(localStorage.getItem("tana-saved") || "[]");
+    } catch {
+      return [];
+    }
+  });
 
-  const [copiedId, setCopiedId] = useState<string | undefined>();
+  const [copied, setCopied] = useState(false);
 
   const [activeImage, setActiveImage] = useState(0);
 
   const [imageError, setImageError] = useState(false);
 
-  const [videoError, setVideoError] = useState(false);
-
-  const [muted, setMuted] = useState(true);
-
-  const saved = listing ? savedIds.includes(listing.id) : false;
+  const [galleryOpen, setGalleryOpen] = useState(false);
 
   // ==========================================
-  // RESET
+  // RESET PAGE
   // ==========================================
 
   useEffect(() => {
     setActiveImage(0);
     setImageError(false);
-    setVideoError(false);
-    setMuted(true);
+    setGalleryOpen(false);
 
-    window.scrollTo({
-      top: 0,
-      behavior: "smooth",
-    });
+    window.scrollTo(0, 0);
   }, [id]);
+
+  useEffect(() => {
+    localStorage.setItem("tana-saved", JSON.stringify(savedIds));
+  }, [savedIds]);
+
+  useEffect(() => {
+    if (!galleryOpen) return;
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setGalleryOpen(false);
+      }
+    };
+
+    window.addEventListener("keydown", handleKeyDown);
+
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [galleryOpen]);
 
   // ==========================================
   // SHARE
@@ -77,13 +91,13 @@ export default function ListingDetails() {
     try {
       await navigator.clipboard.writeText(window.location.href);
 
-      setCopiedId(id);
+      setCopied(true);
 
       window.setTimeout(() => {
-        setCopiedId((current) => (current === id ? undefined : current));
+        setCopied(false);
       }, 2000);
     } catch {
-      window.alert(window.location.href);
+      window.prompt("Copy this listing link:", window.location.href);
     }
   };
 
@@ -96,27 +110,27 @@ export default function ListingDetails() {
       <main className="flex min-h-screen items-center justify-center bg-[#F8F7F3] px-6 text-[#102E35]">
         <div className="text-center">
           <div className="mx-auto mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-[#EAE7DE]">
-            <Home size={35} strokeWidth={1.4} />
+            <Home size={35} strokeWidth={1.5} />
           </div>
 
-          <p className="mb-3 text-xs font-semibold uppercase tracking-[0.25em] text-[#1D5C63]">
+          <p className="mb-4 text-xs font-semibold uppercase tracking-[0.25em] text-[#1D5C63]">
             TANA / Bahir Dar
           </p>
 
-          <h1 className="font-serif text-4xl md:text-6xl">
+          <h1 className="font-serif text-5xl md:text-7xl">
             Listing not found
             <span className="text-[#C5A45F]">.</span>
           </h1>
 
-          <p className="mt-4 text-sm text-[#102E35]/50">
+          <p className="mt-5 text-[#102E35]/50">
             This property or vehicle is unavailable.
           </p>
 
           <Link
             to="/"
-            className="mt-7 inline-flex items-center gap-2 rounded-full bg-[#102E35] px-6 py-3 text-sm font-medium text-white transition hover:bg-[#1D5C63]"
+            className="mt-8 inline-flex items-center gap-3 rounded-full bg-[#102E35] px-7 py-4 text-sm font-medium text-white transition hover:bg-[#1D5C63]"
           >
-            <ArrowLeft size={17} />
+            <ArrowLeft size={18} />
             Back to Home
           </Link>
         </div>
@@ -125,12 +139,14 @@ export default function ListingDetails() {
   }
 
   // ==========================================
-  // LISTING DATA
+  // LISTING INFORMATION
   // ==========================================
 
   const isHouse = listing.category === "House";
 
-  const ListingIcon = isHouse ? Home : Car;
+  const ListingIcon = isHouse ? Home : CarFront;
+
+  const saved = savedIds.includes(listing.id);
 
   const photos =
     listing.images && listing.images.length > 0
@@ -146,7 +162,7 @@ export default function ListingDetails() {
   const sellerName = listing.ownerName?.trim() || "TANA Seller";
 
   // ==========================================
-  // PHONE
+  // PHONE NUMBER
   // ==========================================
 
   const rawPhone = listing.phone || "";
@@ -155,7 +171,10 @@ export default function ListingDetails() {
 
   if (normalizedPhone.startsWith("0")) {
     normalizedPhone = "251" + normalizedPhone.slice(1);
-  } else if (normalizedPhone.length === 9) {
+  } else if (
+    normalizedPhone.length === 9 &&
+    !normalizedPhone.startsWith("251")
+  ) {
     normalizedPhone = "251" + normalizedPhone;
   }
 
@@ -166,7 +185,7 @@ export default function ListingDetails() {
   );
 
   // ==========================================
-  // RELATED
+  // RELATED LISTINGS
   // ==========================================
 
   const relatedListings = listings
@@ -176,7 +195,7 @@ export default function ListingDetails() {
     .slice(0, 3);
 
   // ==========================================
-  // GALLERY
+  // GALLERY FUNCTIONS
   // ==========================================
 
   const selectImage = (index: number) => {
@@ -196,12 +215,9 @@ export default function ListingDetails() {
     selectImage((safeActiveImage + 1) % photos.length);
   };
 
-  const scrollToGallery = () => {
-    document.getElementById("listing-gallery")?.scrollIntoView({
-      behavior: "smooth",
-      block: "start",
-    });
-  };
+  // ==========================================
+  // FAVORITES
+  // ==========================================
 
   const toggleFavorite = () => {
     setSavedIds((current) =>
@@ -211,6 +227,10 @@ export default function ListingDetails() {
     );
   };
 
+  // ==========================================
+  // OVERVIEW
+  // ==========================================
+
   const overview = [
     {
       icon: ListingIcon,
@@ -219,7 +239,7 @@ export default function ListingDetails() {
     },
     {
       icon: CalendarDays,
-      label: "Availability",
+      label: "Listing type",
       value: `For ${listing.type}`,
     },
     {
@@ -230,464 +250,360 @@ export default function ListingDetails() {
   ];
 
   // ==========================================
-  // PAGE
+  // MAIN PAGE
   // ==========================================
 
   return (
-    <main className="min-h-screen overflow-hidden bg-[#F8F7F3] text-[#102E35]">
+    <main className="min-h-screen bg-[#F8F7F3] text-[#102E35]">
       {/* ===================================== */}
-      {/* NAVBAR */}
+      {/* DARK TEAL NAVBAR */}
       {/* ===================================== */}
 
-      <nav className="border-b border-[#102E35]/10 bg-[#F8F7F3]">
-        <div className="mx-auto flex h-16 max-w-7xl items-center justify-between px-5 md:px-8 lg:px-12">
-          <Link to="/" className="text-2xl font-bold tracking-tight">
+      <nav
+        id="tana-details-navbar"
+        style={{
+          backgroundColor: "#102E35",
+          backgroundImage: "none",
+        }}
+        className="sticky top-0 z-30 w-full border-b border-white/10 text-white shadow-md"
+      >
+        <div className="mx-auto flex h-22 max-w-360 items-center justify-between px-5 md:px-12 lg:px-16">
+          {/* LOGO */}
+
+          <Link
+            to="/"
+            className="text-3xl font-bold tracking-tight text-white!"
+          >
             TANA
-            <span className="text-[#C5A45F]">.</span>
+            <span className="text-[#D6BA78]">.</span>
           </Link>
 
-          <div className="flex items-center gap-4 md:gap-7">
+          {/* NAVIGATION */}
+
+          <div className="flex items-center gap-5 md:gap-8">
             <Link
               to="/#listings"
-              className="hidden text-sm text-[#102E35]/55 transition hover:text-[#102E35] sm:block"
+              className="hidden text-sm font-medium text-white/65! transition duration-300 hover:text-[#D6BA78]! md:block"
             >
               Discover
             </Link>
 
             <Link
               to="/"
-              className="group flex items-center gap-2 rounded-full border border-[#102E35]/15 px-4 py-2.5 text-xs font-medium transition hover:bg-[#102E35] hover:text-white md:text-sm"
+              className="group flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white! transition duration-300 hover:border-[#D6BA78] hover:bg-[#D6BA78] hover:text-[#102E35]!"
             >
               <ArrowLeft
                 size={16}
-                className="transition group-hover:-translate-x-1"
+                className="transition duration-300 group-hover:-translate-x-1"
               />
-              Back to Home
+
+              <span className="hidden sm:block">Back to Home</span>
+
+              <span className="sm:hidden">Home</span>
             </Link>
           </div>
         </div>
       </nav>
 
       {/* ===================================== */}
-      {/* PAGE CONTAINER */}
+      {/* LIGHT CREAM PAGE CONTAINER */}
       {/* ===================================== */}
 
-      <div className="mx-auto max-w-7xl px-5 pb-8 pt-6 md:px-8 lg:px-12">
+      <div className="mx-auto max-w-360 px-5 pb-8 pt-6 md:px-12 lg:px-16">
         {/* BREADCRUMB */}
 
-        <div className="mb-5 flex flex-wrap items-center gap-2 text-xs text-[#102E35]/45 md:text-sm">
-          <Link to="/" className="hover:text-[#102E35]">
+        <div className="mb-8 flex flex-wrap items-center gap-2 text-xs text-[#102E35]/45 md:text-sm">
+          <Link to="/" className="transition hover:text-[#102E35]">
             Home
           </Link>
 
-          <ChevronRight size={14} />
+          <ChevronRight size={15} />
 
-          <Link to="/#listings" className="hover:text-[#102E35]">
+          <Link to="/#listings" className="transition hover:text-[#102E35]">
             {isHouse ? "Properties" : "Vehicles"}
           </Link>
 
-          <ChevronRight size={14} />
+          <ChevronRight size={15} />
 
           <span className="font-medium text-[#102E35]">{listing.title}</span>
         </div>
 
         {/* ===================================== */}
-        {/* NEW COMPACT HERO */}
+        {/* LISTING HEADING */}
         {/* ===================================== */}
 
-        <section
-          key={`hero-${listing.id}`}
-          className="relative isolate overflow-hidden rounded-3xl bg-[#102E35] md:rounded-[28px]"
+        <motion.section
+          key={`heading-${listing.id}`}
+          initial={{ opacity: 0, y: 15 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.5 }}
+          className="mb-7 flex flex-col justify-between gap-6 md:flex-row md:items-end"
         >
-          {/* FALLBACK */}
+          <div>
+            <div className="mb-4 flex flex-wrap items-center gap-2">
+              <span className="inline-flex items-center gap-2 rounded-full bg-[#EAE7DE] px-3 py-1.5 text-xs font-medium text-[#102E35]">
+                <ListingIcon size={15} />
 
-          <img
-            src="/images/bahirdar.png"
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
+                {listing.category}
+              </span>
 
-          {/* VIDEO */}
+              <span className="rounded-full bg-[#D6BA78]/35 px-3 py-1.5 text-xs font-semibold text-[#8B6B31]">
+                For {listing.type}
+              </span>
 
-          {!videoError && (
-            <video
-              autoPlay
-              loop
-              muted={muted}
-              playsInline
-              preload="metadata"
-              poster="/images/bahirdar.png"
-              aria-label="Bahir Dar city background"
-              onError={() => setVideoError(true)}
-              className="absolute inset-0 h-full w-full object-cover"
-            >
-              <source src="/video/bahirdar2.MOV" type="video/quicktime" />
-            </video>
-          )}
-
-          {/* PREMIUM OVERLAY */}
-
-          <div className="absolute inset-0 bg-[#102E35]/15" />
-
-          <div className="absolute inset-0 bg-linear-to-r from-[#102E35]/95 via-[#102E35]/70 to-[#102E35]/20" />
-
-          <div className="absolute inset-0 bg-linear-to-t from-[#102E35]/75 via-transparent to-[#102E35]/10" />
-
-          {/* CONTENT */}
-
-          <motion.div
-            initial={{ opacity: 0, y: 20 }}
-            animate={{ opacity: 1, y: 0 }}
-            transition={{ duration: 0.7 }}
-            className="relative z-10 flex min-h-92.5 flex-col justify-between p-6 sm:p-8 md:min-h-102.5 md:p-10 lg:min-h-110 lg:p-12"
-          >
-            {/* TOP */}
-
-            <div className="flex items-center justify-between gap-3">
-              <div className="flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3 py-2 backdrop-blur-md">
-                <Sparkles size={14} className="text-[#D6BA78]" />
-
-                <span className="text-[10px] font-semibold uppercase tracking-[0.18em] text-white">
-                  Discover Bahir Dar
-                </span>
-              </div>
-
-              <span className="hidden text-[10px] uppercase tracking-[0.22em] text-white/60 sm:block">
-                Ethiopia / TANA
+              <span className="ml-1 text-[10px] font-medium uppercase tracking-[0.2em] text-[#102E35]/40">
+                Bahir Dar / Ethiopia
               </span>
             </div>
 
-            {/* CENTER */}
+            <h1 className="font-serif text-4xl leading-[1.05] tracking-tight text-[#102E35] sm:text-5xl md:text-6xl">
+              {listing.title}
 
-            <div className="max-w-2xl py-8 md:py-10">
-              <div className="mb-5 flex flex-wrap gap-2">
-                <span className="flex items-center gap-1.5 rounded-full border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-white backdrop-blur-md">
-                  <ListingIcon size={14} />
-                  {listing.category}
-                </span>
+              <span className="text-[#C5A45F]">.</span>
+            </h1>
 
-                <span className="rounded-full bg-[#D6BA78] px-3 py-1.5 text-xs font-semibold text-[#102E35]">
-                  For {listing.type}
-                </span>
-              </div>
-
-              <p className="mb-3 text-[10px] uppercase tracking-[0.22em] text-white/65 md:text-xs">
-                {isHouse
-                  ? "Find somewhere to belong."
-                  : "Find freedom on the road."}
-              </p>
-
-              {/* MEDIUM TITLE */}
-
-              <h1 className="font-serif text-4xl leading-[1.08] tracking-tight text-[#F8F7F3] sm:text-5xl md:text-6xl lg:text-[64px]">
-                {listing.title}
-                <span className="text-[#D6BA78]">.</span>
-              </h1>
-
-              {/* LOCATION */}
-
-              <div className="mt-5 flex items-center gap-2.5">
-                <div className="flex h-9 w-9 items-center justify-center rounded-full border border-white/20 bg-white/10">
-                  <MapPin size={17} className="text-[#D6BA78]" />
-                </div>
-
-                <div>
-                  <p className="text-sm font-medium text-white">
-                    {listing.location}
-                  </p>
-
-                  <p className="text-[10px] text-white/55">Ethiopia</p>
-                </div>
-              </div>
+            <div className="mt-4 flex items-center gap-2 text-sm text-[#102E35]/55">
+              <MapPin size={18} className="text-[#C5A45F]" />
+              {listing.location}, Ethiopia
             </div>
+          </div>
 
-            {/* BOTTOM */}
+          {/* ACTIONS */}
 
-            <div className="flex flex-col gap-4 border-t border-white/20 pt-4 sm:flex-row sm:items-center sm:justify-between">
-              <div>
-                <p className="mb-1 text-[10px] uppercase tracking-[0.2em] text-white/55">
-                  Listed price
-                </p>
-
-                <p className="text-xl font-semibold text-white md:text-2xl">
-                  {listing.priceLabel}
-                </p>
-              </div>
-
-              <div className="flex flex-wrap items-center gap-2">
-                {/* FAVORITE */}
-
-                <button
-                  type="button"
-                  onClick={toggleFavorite}
-                  aria-label={saved ? "Remove from favorites" : "Save listing"}
-                  aria-pressed={saved}
-                  className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white backdrop-blur-md transition hover:-translate-y-1 hover:bg-white hover:text-[#102E35]"
-                >
-                  <Heart
-                    size={18}
-                    className={saved ? "fill-[#D6BA78] text-[#D6BA78]" : ""}
-                  />
-                </button>
-
-                {/* SHARE */}
-
-                <button
-                  type="button"
-                  onClick={handleShare}
-                  className="flex h-10 items-center gap-1.5 rounded-full border border-white/25 bg-white/10 px-3 text-xs font-medium text-white backdrop-blur-md transition hover:bg-white hover:text-[#102E35]"
-                >
-                  {copiedId === id ? <Check size={16} /> : <Share2 size={16} />}
-
-                  {copiedId === id ? "Copied!" : "Share"}
-                </button>
-
-                {/* SOUND */}
-
-                {!videoError && (
-                  <button
-                    type="button"
-                    onClick={() => setMuted((current) => !current)}
-                    aria-label={muted ? "Unmute video" : "Mute video"}
-                    aria-pressed={!muted}
-                    className="flex h-10 w-10 items-center justify-center rounded-full border border-white/25 bg-white/10 text-white transition hover:bg-white hover:text-[#102E35]"
-                  >
-                    {muted ? <VolumeX size={17} /> : <Volume2 size={17} />}
-                  </button>
-                )}
-
-                {/* VIEW PHOTOS */}
-
-                <button
-                  type="button"
-                  onClick={scrollToGallery}
-                  className="group flex h-10 items-center gap-2 rounded-full bg-[#D6BA78] px-4 text-xs font-semibold text-[#102E35] transition hover:-translate-y-1 hover:bg-[#E8D4A4]"
-                >
-                  <Camera size={17} />
-                  View photos
-                  <ArrowRight
-                    size={15}
-                    className="transition group-hover:translate-x-1"
-                  />
-                </button>
-              </div>
-            </div>
-          </motion.div>
-        </section>
-
-        {/* ===================================== */}
-        {/* EDITORIAL LINE */}
-        {/* ===================================== */}
-
-        <div className="mt-5 flex items-center justify-between gap-3 px-1">
-          <p className="font-serif text-lg italic text-[#102E35] md:text-xl">
-            {isHouse ? "Good things begin here." : "The road is yours."}
-          </p>
-
-          <p className="hidden text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8B6B31] sm:block">
-            TANA. / Made for Bahir Dar
-          </p>
-        </div>
-
-        {/* ===================================== */}
-        {/* GALLERY + SELLER GRID */}
-        {/* ===================================== */}
-
-        <div className="mt-12 grid items-start gap-8 lg:grid-cols-[1.8fr_1fr]">
-          {/* LEFT SIDE */}
-
-          <div className="min-w-0">
-            {/* GALLERY HEADING */}
-
-            <motion.div
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="mb-5 flex items-end justify-between gap-3"
+          <div className="flex items-center gap-3">
+            <button
+              type="button"
+              onClick={toggleFavorite}
+              aria-label={saved ? "Remove from favorites" : "Save listing"}
+              aria-pressed={saved}
+              className="group flex h-12 items-center gap-2 rounded-full border border-[#102E35]/15 px-4 text-sm font-medium transition hover:border-[#C5A45F] hover:bg-white"
             >
-              <div>
-                <div className="mb-2 flex items-center gap-2">
-                  <span className="h-px w-7 bg-[#C5A45F]" />
+              <Heart
+                size={19}
+                className={
+                  saved
+                    ? "fill-[#C5A45F] text-[#C5A45F]"
+                    : "transition group-hover:text-[#C5A45F]"
+                }
+              />
 
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1D5C63]">
-                    01 / Through the lens
-                  </p>
-                </div>
+              {saved ? "Saved" : "Save"}
+            </button>
 
-                <h2 className="font-serif text-3xl tracking-tight md:text-4xl">
-                  {isHouse ? "Picture yourself here" : "Meet your next ride"}
-                  <span className="text-[#C5A45F]">.</span>
-                </h2>
-              </div>
+            <button
+              type="button"
+              onClick={handleShare}
+              className="flex h-12 items-center gap-2 rounded-full border border-[#102E35]/15 px-4 text-sm font-medium transition hover:border-[#C5A45F] hover:bg-white"
+            >
+              {copied ? <Check size={19} /> : <Share2 size={19} />}
 
-              <div className="flex shrink-0 items-center gap-1.5 text-[#102E35]/45">
-                <Images size={17} className="text-[#C5A45F]" />
+              {copied ? "Copied!" : "Share"}
+            </button>
+          </div>
+        </motion.section>
 
-                <span className="text-xs">
-                  {photos.length} {photos.length === 1 ? "Photo" : "Photos"}
-                </span>
-              </div>
-            </motion.div>
+        {/* ===================================== */}
+        {/* PREMIUM IMAGE GALLERY */}
+        {/* ===================================== */}
 
-            {/* MAIN GALLERY */}
+        <motion.section
+          key={`gallery-${listing.id}`}
+          initial={{ opacity: 0, y: 20 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{
+            duration: 0.6,
+            delay: 0.1,
+          }}
+          className="relative"
+        >
+          <div
+            className={`grid gap-2 overflow-hidden rounded-3xl md:rounded-4xl ${
+              photos.length > 1 ? "md:grid-cols-[2fr_1fr]" : "grid-cols-1"
+            }`}
+          >
+            {/* MAIN PHOTO */}
 
-            <motion.div
-              id="listing-gallery"
-              key={`gallery-${listing.id}`}
-              initial={{ opacity: 0, y: 20 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.6 }}
-              className="relative h-70 scroll-mt-6 overflow-hidden rounded-[22px] bg-[#EAE7DE] sm:h-90 md:h-110 lg:h-120"
+            <button
+              type="button"
+              disabled={!selectedImage}
+              onClick={() => setGalleryOpen(true)}
+              className={`group relative h-80 overflow-hidden bg-[#EAE7DE] text-left sm:h-100 ${
+                photos.length > 1 ? "md:h-130" : "md:h-135"
+              }`}
             >
               {selectedImage && !imageError ? (
                 <img
-                  key={selectedImage}
                   src={selectedImage}
-                  alt={`${listing.title} photo ${safeActiveImage + 1}`}
+                  alt={listing.title}
                   onError={() => setImageError(true)}
-                  className="h-full w-full object-cover"
+                  className="h-full w-full object-cover transition duration-700 group-hover:scale-105"
                 />
               ) : (
                 <div className="flex h-full flex-col items-center justify-center gap-3 text-[#102E35]/35">
-                  <ImageOff size={48} strokeWidth={1} />
+                  <ImageOff size={55} strokeWidth={1.2} />
 
                   <p className="text-sm">Listing image unavailable</p>
                 </div>
               )}
 
-              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/15 via-transparent to-black/10" />
+              <div className="pointer-events-none absolute inset-0 bg-linear-to-t from-black/30 via-transparent to-transparent" />
 
-              {/* LABEL */}
+              <div className="absolute bottom-5 left-5 flex items-center gap-2 rounded-full bg-white/90 px-4 py-2 text-xs font-medium text-[#102E35] backdrop-blur-md md:bottom-7 md:left-7">
+                <MapPin size={15} className="text-[#8B6B31]" />
 
-              <div className="absolute left-4 top-4 rounded-full bg-[#F8F7F3] px-3 py-1.5 text-[10px] font-semibold uppercase tracking-wider text-[#102E35]">
-                {isHouse ? "Bahir Dar Property" : "Bahir Dar Vehicle"}
+                {listing.location}
               </div>
 
-              {/* COUNTER */}
-
               {photos.length > 0 && (
-                <div className="absolute right-4 top-4 rounded-full bg-[#102E35]/80 px-3 py-1.5 text-xs text-white backdrop-blur-md">
-                  {String(safeActiveImage + 1).padStart(2, "0")}
-
-                  {" / "}
-
-                  {String(photos.length).padStart(2, "0")}
+                <div className="absolute right-5 top-5 rounded-full bg-[#102E35]/80 px-4 py-2 text-xs font-medium text-white backdrop-blur-md">
+                  01 / {String(photos.length).padStart(2, "0")}
                 </div>
               )}
+            </button>
 
-              {/* ARROWS */}
-
-              {photos.length > 1 && (
-                <>
-                  <button
-                    type="button"
-                    onClick={previousImage}
-                    aria-label="Previous image"
-                    className="absolute left-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#102E35] shadow-md transition hover:scale-110 hover:bg-[#D6BA78] md:left-5 md:h-11 md:w-11"
-                  >
-                    <ChevronLeft size={22} />
-                  </button>
-
-                  <button
-                    type="button"
-                    onClick={nextImage}
-                    aria-label="Next image"
-                    className="absolute right-3 top-1/2 flex h-10 w-10 -translate-y-1/2 items-center justify-center rounded-full bg-white text-[#102E35] shadow-md transition hover:scale-110 hover:bg-[#D6BA78] md:right-5 md:h-11 md:w-11"
-                  >
-                    <ChevronRight size={22} />
-                  </button>
-                </>
-              )}
-            </motion.div>
-
-            {/* CAPTION */}
-
-            <div className="mt-3 flex items-center justify-between border-b border-[#102E35]/10 pb-4">
-              <p className="text-[10px] uppercase tracking-[0.15em] text-[#102E35]/40">
-                {isHouse
-                  ? "A closer look at your next place"
-                  : "A closer look at your next ride"}
-              </p>
-
-              <p className="text-xs text-[#102E35]/40">
-                TANA. / {String(listing.id).padStart(2, "0")}
-              </p>
-            </div>
-
-            {/* THUMBNAILS */}
+            {/* SIDE PHOTOS */}
 
             {photos.length > 1 && (
-              <div className="mt-4 flex gap-2 overflow-x-auto pb-2">
-                {photos.map((photo, index) => (
+              <div className="grid grid-cols-2 gap-2 md:grid-cols-1 md:grid-rows-2">
+                {photos.slice(1, 3).map((photo, index) => (
                   <button
-                    key={`${index}-${photo}`}
+                    key={`${photo}-${index}`}
                     type="button"
-                    onClick={() => selectImage(index)}
-                    aria-label={`View photo ${index + 1}`}
-                    aria-pressed={safeActiveImage === index}
-                    className={`h-16 w-24 shrink-0 overflow-hidden rounded-lg border-2 transition md:h-20 md:w-28 ${
-                      safeActiveImage === index
-                        ? "border-[#C5A45F]"
-                        : "border-transparent opacity-50 hover:opacity-100"
-                    }`}
+                    onClick={() => {
+                      selectImage(index + 1);
+                      setGalleryOpen(true);
+                    }}
+                    className="group relative h-37.5 overflow-hidden bg-[#EAE7DE] sm:h-50 md:h-full"
                   >
                     <img
                       src={photo}
-                      alt={`${listing.title} thumbnail ${index + 1}`}
-                      className="h-full w-full object-cover"
+                      alt={`${listing.title} photo ${index + 2}`}
+                      className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
                     />
+
+                    {index === 1 && photos.length > 3 && (
+                      <div className="absolute inset-0 flex items-center justify-center bg-[#102E35]/45 text-white backdrop-blur-[2px]">
+                        <div className="text-center">
+                          <p className="text-3xl font-semibold">
+                            +{photos.length - 3}
+                          </p>
+
+                          <p className="mt-1 text-xs uppercase tracking-widest">
+                            More photos
+                          </p>
+                        </div>
+                      </div>
+                    )}
                   </button>
                 ))}
+
+                {photos.length === 2 && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      selectImage(0);
+                      setGalleryOpen(true);
+                    }}
+                    className="flex h-37.5 flex-col items-center justify-center gap-3 bg-[#EAE7DE] text-[#102E35] transition hover:bg-[#D6BA78]/30 sm:h-50 md:h-full"
+                  >
+                    <Camera
+                      size={32}
+                      strokeWidth={1.4}
+                      className="text-[#8B6B31]"
+                    />
+
+                    <span className="text-sm font-medium">View gallery</span>
+                  </button>
+                )}
               </div>
             )}
+          </div>
 
-            {/* ===================================== */}
-            {/* DETAILS */}
-            {/* ===================================== */}
+          {/* GALLERY BUTTON */}
+
+          {photos.length > 0 && (
+            <button
+              type="button"
+              onClick={() => {
+                selectImage(0);
+                setGalleryOpen(true);
+              }}
+              className="absolute bottom-5 right-5 flex items-center gap-2 rounded-full bg-white px-5 py-3 text-xs font-semibold text-[#102E35] shadow-lg transition hover:-translate-y-1 hover:bg-[#D6BA78] md:bottom-7 md:right-7"
+            >
+              <Grid3X3 size={17} />
+              Show all photos
+            </button>
+          )}
+        </motion.section>
+
+        {/* PHOTO CAPTION */}
+
+        <div className="mt-4 flex items-center justify-between gap-3">
+          <p className="font-serif text-lg italic text-[#102E35]/60">
+            {isHouse
+              ? "Good things begin at home."
+              : "Good things begin on the road."}
+          </p>
+
+          <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8B6B31]">
+            TANA. / Bahir Dar
+          </p>
+        </div>
+
+        {/* ===================================== */}
+        {/* DETAILS + SELLER */}
+        {/* ===================================== */}
+
+        <div className="mt-14 grid gap-10 lg:grid-cols-[1.7fr_1fr] lg:gap-16">
+          {/* LEFT SIDE */}
+
+          <div className="min-w-0">
+            {/* OVERVIEW */}
 
             <motion.section
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
-              className="mt-12"
             >
               <div className="mb-3 flex items-center gap-3">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1D5C63]">
-                  02 / The essentials
-                </span>
+                <span className="h-px w-8 bg-[#C5A45F]" />
 
-                <span className="h-px flex-1 bg-[#102E35]/10" />
+                <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1D5C63]">
+                  The essentials
+                </p>
               </div>
 
-              <h2 className="mb-6 font-serif text-3xl tracking-tight md:text-4xl">
-                The details
+              <h2 className="font-serif text-4xl tracking-tight md:text-5xl">
+                {isHouse ? "Make yourself at home" : "Meet your next ride"}
+
                 <span className="text-[#C5A45F]">.</span>
               </h2>
 
-              <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
+              <p className="mt-3 text-sm text-[#102E35]/50">
+                Everything you need to know about this listing.
+              </p>
+
+              {/* OVERVIEW CARDS */}
+
+              <div className="mt-7 grid grid-cols-1 gap-3 sm:grid-cols-3">
                 {overview.map((item) => {
                   const OverviewIcon = item.icon;
 
                   return (
                     <div
                       key={item.label}
-                      className="rounded-2xl border border-[#102E35]/10 bg-white/60 p-4 transition duration-300 hover:-translate-y-1 hover:border-[#C5A45F]/60 hover:bg-white"
+                      className="group rounded-2xl border border-[#102E35]/10 bg-white/50 p-5 transition duration-300 hover:-translate-y-1 hover:border-[#C5A45F]/50 hover:bg-white"
                     >
-                      <div className="mb-3 flex h-10 w-10 items-center justify-center rounded-full bg-[#EAE7DE]">
+                      <div className="mb-4 flex h-11 w-11 items-center justify-center rounded-xl bg-[#EAE7DE] transition group-hover:bg-[#D6BA78]/30">
                         <OverviewIcon
-                          size={20}
-                          strokeWidth={1.5}
+                          size={22}
+                          strokeWidth={1.6}
                           className="text-[#1D5C63]"
                         />
                       </div>
 
-                      <p className="text-[10px] uppercase tracking-wider text-[#102E35]/45">
-                        {item.label}
-                      </p>
+                      <p className="text-xs text-[#102E35]/45">{item.label}</p>
 
                       <p className="mt-1 text-base font-semibold">
                         {item.value}
@@ -701,76 +617,69 @@ export default function ListingDetails() {
             {/* DESCRIPTION */}
 
             <motion.section
-              initial={{ opacity: 0, y: 15 }}
+              initial={{ opacity: 0, y: 20 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
               transition={{ duration: 0.5 }}
               className="mt-10 border-t border-[#102E35]/10 pt-8"
             >
-              <div className="mb-3 flex items-center gap-3">
-                <span className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1D5C63]">
-                  03 / About this listing
-                </span>
-
-                <span className="h-px flex-1 bg-[#102E35]/10" />
-              </div>
+              <p className="mb-3 text-xs font-semibold uppercase tracking-[0.2em] text-[#1D5C63]">
+                About the listing
+              </p>
 
               <h2 className="font-serif text-3xl tracking-tight md:text-4xl">
-                {isHouse ? "About this place." : "About this ride."}
+                {isHouse ? "About this place" : "About this ride"}
+
+                <span className="text-[#C5A45F]">.</span>
               </h2>
 
-              <p className="mt-5 whitespace-pre-line text-base font-medium leading-7 text-[#102E35]">
+              <p className="mt-5 whitespace-pre-line text-base font-medium leading-8 text-[#102E35]">
                 {listing.description || listing.details}
               </p>
 
               <p className="mt-4 text-sm leading-7 text-[#102E35]/55">
-                Explore this {listing.category.toLowerCase()} available for{" "}
+                Discover this {listing.category.toLowerCase()} available for{" "}
                 {listing.type.toLowerCase()} in {listing.location}. Contact the
                 seller directly to confirm its condition, availability and final
                 price.
               </p>
             </motion.section>
 
-            {/* EDITORIAL QUOTE */}
+            {/* EDITORIAL BANNER */}
 
             <motion.section
               initial={{ opacity: 0, y: 15 }}
               whileInView={{ opacity: 1, y: 0 }}
               viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="relative mt-10 overflow-hidden rounded-[22px] bg-[#EAE7DE] p-6 md:p-9"
+              className="relative mt-10 overflow-hidden rounded-3xl bg-[#102E35] p-7 text-white md:p-9"
             >
-              <span className="absolute -right-2 -top-8 font-serif text-[150px] leading-none text-[#C5A45F]/15">
-                “
+              <span className="absolute -right-3 -top-12 font-serif text-[180px] leading-none text-[#D6BA78]/10">
+                T.
               </span>
 
               <div className="relative">
-                <span className="mb-4 block h-px w-9 bg-[#C5A45F]" />
+                <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#D6BA78]">
+                  Rooted in Bahir Dar
+                </p>
 
-                <p className="max-w-xl font-serif text-2xl italic leading-tight md:text-4xl">
+                <p className="max-w-lg font-serif text-2xl italic leading-snug md:text-3xl">
                   {isHouse
                     ? "A new address. A new chapter. A place to call your own."
                     : "A new road. A new adventure. A journey of your own."}
                 </p>
 
-                <p className="mt-5 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#8B6B31]">
-                  The TANA philosophy
+                <p className="mt-4 text-xs text-white/40">
+                  The TANA philosophy.
                 </p>
               </div>
             </motion.section>
 
             {/* SAFETY */}
 
-            <motion.section
-              initial={{ opacity: 0, y: 15 }}
-              whileInView={{ opacity: 1, y: 0 }}
-              viewport={{ once: true }}
-              transition={{ duration: 0.5 }}
-              className="mt-6 flex gap-3 rounded-2xl border border-[#D6BA78]/30 bg-[#F1EDE2] p-5"
-            >
-              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full bg-[#D6BA78]/25">
+            <div className="mt-6 flex gap-4 rounded-2xl border border-[#D6BA78]/30 bg-[#F1EDE2] p-5">
+              <div className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-[#D6BA78]/25">
                 <ShieldCheck
-                  size={22}
+                  size={23}
                   strokeWidth={1.5}
                   className="text-[#8B6B31]"
                 />
@@ -779,121 +688,118 @@ export default function ListingDetails() {
               <div>
                 <h3 className="text-sm font-semibold">Stay safe with TANA.</h3>
 
-                <p className="mt-1 text-xs leading-6 text-[#102E35]/60 md:text-sm">
-                  Always verify the listing, confirm ownership and meet the
-                  seller safely. Avoid sending advance payments before
-                  confirming the property or vehicle.
+                <p className="mt-1 text-xs leading-6 text-[#102E35]/60">
+                  Verify the listing and ownership before making payments. Avoid
+                  sending advance payments before confirming the property or
+                  vehicle.
                 </p>
               </div>
-            </motion.section>
+            </div>
           </div>
 
           {/* ===================================== */}
-          {/* NEW SELLER CARD */}
+          {/* PREMIUM SELLER CARD */}
           {/* ===================================== */}
 
-          <aside className="lg:sticky lg:top-6">
+          <aside className="min-w-0">
             <motion.div
               initial={{ opacity: 0, y: 20 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{
                 duration: 0.6,
-                delay: 0.15,
+                delay: 0.2,
               }}
-              className="overflow-hidden rounded-3xl bg-[#102E35] text-white shadow-xl shadow-[#102E35]/10"
+              className="rounded-[28px] border border-[#102E35]/10 bg-white p-6 shadow-[0_15px_60px_rgba(16,46,53,0.06)] md:p-8 lg:sticky lg:top-24"
             >
-              <div className="p-6 md:p-7">
-                {/* PRICE */}
+              {/* PRICE */}
 
-                <div className="mb-4 flex items-center justify-between gap-3">
-                  <span className="text-[10px] uppercase tracking-[0.2em] text-white/45">
-                    Listed price
-                  </span>
-
-                  <span className="rounded-full border border-[#D6BA78]/30 px-2.5 py-1 text-[10px] text-[#D6BA78]">
-                    For {listing.type}
-                  </span>
-                </div>
-
-                <h2 className="wrap-break-word text-2xl font-semibold tracking-tight text-[#F8F7F3] md:text-3xl">
-                  {listing.priceLabel}
-                </h2>
-
-                <p className="mt-2 text-xs leading-5 text-white/40">
-                  Confirm the final price directly with the seller.
+              <div className="flex items-center justify-between gap-3">
+                <p className="text-xs font-medium text-[#102E35]/45">
+                  Listed price
                 </p>
 
-                <div className="my-6 h-px bg-white/10" />
+                <span className="rounded-full bg-[#EAE7DE] px-3 py-1 text-xs font-medium text-[#8B6B31]">
+                  For {listing.type}
+                </span>
+              </div>
 
-                {/* SELLER */}
+              <h2 className="mt-3 wrap-break-word text-3xl font-semibold tracking-tight text-[#102E35] md:text-4xl">
+                {listing.priceLabel}
+              </h2>
 
-                <p className="mb-4 text-[10px] uppercase tracking-[0.2em] text-white/40">
-                  Seller information
-                </p>
+              <p className="mt-2 text-xs leading-5 text-[#102E35]/45">
+                Final price is subject to confirmation with the seller.
+              </p>
 
-                <div className="flex items-center gap-3">
-                  <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#D6BA78] font-serif text-xl text-[#102E35]">
-                    {sellerName.charAt(0).toUpperCase()}
-                  </div>
+              <div className="my-7 h-px bg-[#102E35]/10" />
 
-                  <div className="min-w-0">
-                    <h3 className="truncate text-sm font-semibold text-[#F8F7F3]">
-                      {sellerName}
-                    </h3>
+              {/* SELLER INFORMATION */}
 
-                    <p className="mt-1 text-xs text-white/45">
-                      {phoneAvailable ? rawPhone : "Contact unavailable"}
-                    </p>
-                  </div>
+              <p className="mb-4 text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1D5C63]">
+                Listed by
+              </p>
+
+              <div className="flex items-center gap-3">
+                <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-[#102E35] font-serif text-xl text-[#D6BA78]">
+                  {sellerName.charAt(0).toUpperCase()}
                 </div>
 
-                {/* CONTACT BUTTONS */}
+                <div className="min-w-0">
+                  <h3 className="truncate text-sm font-semibold">
+                    {sellerName}
+                  </h3>
 
-                <div className="mt-6 space-y-2.5">
-                  {phoneAvailable ? (
-                    <>
-                      <a
-                        href={`tel:+${normalizedPhone}`}
-                        className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#D6BA78] py-3.5 text-sm font-semibold text-[#102E35] transition hover:bg-[#E8D4A4]"
-                      >
-                        <Phone size={17} />
-                        Call Seller
-                        <ArrowUpRight
-                          size={15}
-                          className="transition group-hover:-translate-y-1 group-hover:translate-x-1"
-                        />
-                      </a>
-
-                      <a
-                        href={`https://wa.me/${normalizedPhone}?text=${whatsappMessage}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="flex w-full items-center justify-center gap-2 rounded-xl border border-white/20 py-3.5 text-sm font-medium text-white transition hover:border-[#D6BA78] hover:text-[#D6BA78]"
-                      >
-                        <MessageCircle size={17} />
-                        Message on WhatsApp
-                      </a>
-                    </>
-                  ) : (
-                    <div className="rounded-xl border border-white/10 bg-white/5 p-4 text-center text-xs leading-5 text-white/55">
-                      Seller contact details are not available for this listing.
-                    </div>
-                  )}
-                </div>
-
-                {/* SAFETY */}
-
-                <div className="mt-5 flex items-start gap-2">
-                  <ShieldCheck size={16} className="shrink-0 text-[#D6BA78]" />
-
-                  <p className="text-[11px] leading-5 text-white/40">
-                    Verify availability and ownership before making any payment.
+                  <p className="mt-1 text-xs text-[#102E35]/45">
+                    {phoneAvailable ? rawPhone : "Contact unavailable"}
                   </p>
                 </div>
               </div>
 
-              <div className="border-t border-white/10 px-6 py-4">
-                <p className="text-center font-serif text-base italic text-[#D6BA78]">
+              {/* CONTACT BUTTONS */}
+
+              <div className="mt-7 space-y-3">
+                {phoneAvailable ? (
+                  <>
+                    <a
+                      href={`tel:+${normalizedPhone}`}
+                      className="group flex w-full items-center justify-center gap-2 rounded-xl bg-[#102E35] px-4 py-3.5 text-sm font-semibold text-white transition duration-300 hover:bg-[#1D5C63]"
+                    >
+                      <Phone size={18} />
+                      Call Seller
+                      <ArrowUpRight
+                        size={16}
+                        className="transition group-hover:-translate-y-1 group-hover:translate-x-1"
+                      />
+                    </a>
+
+                    <a
+                      href={`https://wa.me/${normalizedPhone}?text=${whatsappMessage}`}
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="flex w-full items-center justify-center gap-2 rounded-xl border border-[#102E35]/15 px-4 py-3.5 text-sm font-medium text-[#102E35] transition hover:border-[#C5A45F] hover:bg-[#D6BA78]/15"
+                    >
+                      <MessageCircle size={18} />
+                      Message on WhatsApp
+                    </a>
+                  </>
+                ) : (
+                  <div className="rounded-xl bg-[#F8F7F3] p-4 text-center text-sm leading-6 text-[#102E35]/50">
+                    Seller contact details are not available for this listing.
+                  </div>
+                )}
+              </div>
+
+              {/* LOCATION */}
+
+              <div className="mt-6 flex items-center gap-2 text-xs text-[#102E35]/45">
+                <MapPin size={16} className="text-[#C5A45F]" />
+                {listing.location}, Ethiopia
+              </div>
+
+              {/* SMALL BRAND */}
+
+              <div className="mt-6 border-t border-[#102E35]/10 pt-5">
+                <p className="text-center font-serif text-sm italic text-[#8B6B31]">
                   Made for Bahir Dar.
                 </p>
               </div>
@@ -906,45 +812,45 @@ export default function ListingDetails() {
         {/* ===================================== */}
 
         {relatedListings.length > 0 && (
-          <section className="mt-16 border-t border-[#102E35]/10 pt-10">
-            <div className="mb-7 flex flex-col justify-between gap-4 sm:flex-row sm:items-end">
+          <section className="mt-20 border-t border-[#102E35]/10 pt-12">
+            <div className="mb-8 flex flex-col justify-between gap-5 sm:flex-row sm:items-end">
               <div>
-                <div className="mb-3 flex items-center gap-2">
-                  <span className="h-px w-7 bg-[#C5A45F]" />
+                <div className="mb-3 flex items-center gap-3">
+                  <span className="h-px w-8 bg-[#C5A45F]" />
 
-                  <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1D5C63]">
+                  <p className="text-xs font-semibold uppercase tracking-[0.2em] text-[#1D5C63]">
                     Continue exploring
                   </p>
                 </div>
 
-                <h2 className="font-serif text-3xl tracking-tight md:text-4xl">
-                  You may also like
+                <h2 className="font-serif text-4xl tracking-tight md:text-5xl">
+                  More to discover
                   <span className="text-[#C5A45F]">.</span>
                 </h2>
               </div>
 
               <Link
                 to="/#listings"
-                className="group flex items-center gap-2 text-xs font-semibold text-[#1D5C63] transition hover:text-[#102E35]"
+                className="group flex items-center gap-2 text-sm font-semibold text-[#1D5C63] transition hover:text-[#102E35]"
               >
                 Explore all listings
                 <ArrowRight
-                  size={17}
+                  size={18}
                   className="transition group-hover:translate-x-1"
                 />
               </Link>
             </div>
 
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            <div className="grid gap-5 md:grid-cols-3">
               {relatedListings.map((item) => (
                 <Link
                   key={item.id}
                   to={`/listing/${item.id}`}
-                  className="group overflow-hidden rounded-[20px] border border-[#102E35]/10 bg-white/60 transition duration-500 hover:-translate-y-1.5 hover:border-[#C5A45F]/60 hover:bg-white hover:shadow-lg"
+                  className="group overflow-hidden rounded-3xl border border-[#102E35]/10 bg-white/60 transition duration-500 hover:-translate-y-2 hover:border-[#C5A45F]/50 hover:bg-white hover:shadow-xl"
                 >
-                  <div className="relative h-44 overflow-hidden bg-[#EAE7DE] md:h-48">
+                  <div className="relative h-56 overflow-hidden bg-[#EAE7DE]">
                     <img
-                      src={item.image}
+                      src={item.image || item.images?.[0] || ""}
                       alt={item.title}
                       loading="lazy"
                       className="h-full w-full object-cover transition duration-700 group-hover:scale-110"
@@ -952,33 +858,33 @@ export default function ListingDetails() {
 
                     <div className="absolute inset-0 bg-linear-to-t from-black/20 to-transparent" />
 
-                    <div className="absolute left-3 top-3 rounded-full bg-[#F8F7F3] px-2.5 py-1 text-[10px] font-semibold text-[#102E35]">
+                    <span className="absolute left-4 top-4 rounded-full bg-white px-3 py-1.5 text-xs font-semibold text-[#102E35]">
                       For {item.type}
-                    </div>
+                    </span>
 
-                    <div className="absolute bottom-3 right-3 flex h-9 w-9 items-center justify-center rounded-full bg-white text-[#102E35] shadow-md transition group-hover:-rotate-45 group-hover:bg-[#D6BA78]">
-                      <ArrowRight size={17} />
+                    <div className="absolute bottom-4 right-4 flex h-10 w-10 items-center justify-center rounded-full bg-white text-[#102E35] shadow-lg transition duration-300 group-hover:-rotate-45 group-hover:bg-[#D6BA78]">
+                      <ArrowRight size={19} />
                     </div>
                   </div>
 
-                  <div className="p-4">
-                    <p className="text-[10px] font-semibold uppercase tracking-[0.15em] text-[#1D5C63]">
+                  <div className="p-5">
+                    <p className="text-[10px] font-semibold uppercase tracking-[0.2em] text-[#1D5C63]">
                       {item.category}
                     </p>
 
-                    <h3 className="mt-2 font-serif text-xl text-[#102E35]">
+                    <h3 className="mt-2 font-serif text-2xl text-[#102E35]">
                       {item.title}
                     </h3>
 
-                    <p className="mt-2 flex items-center gap-1.5 text-xs text-[#102E35]/45">
-                      <MapPin size={14} />
+                    <p className="mt-2 flex items-center gap-2 text-sm text-[#102E35]/45">
+                      <MapPin size={15} />
 
                       {item.location}
                     </p>
 
-                    <div className="my-3 h-px bg-[#102E35]/10" />
+                    <div className="my-4 h-px bg-[#102E35]/10" />
 
-                    <p className="text-base font-semibold text-[#102E35]">
+                    <p className="text-lg font-semibold text-[#102E35]">
                       {item.priceLabel}
                     </p>
                   </div>
@@ -987,81 +893,180 @@ export default function ListingDetails() {
             </div>
           </section>
         )}
+      </div>
 
-        {/* ===================================== */}
-        {/* COMPACT EDITORIAL ENDING */}
-        {/* ===================================== */}
+      {/* ===================================== */}
+      {/* DARK TEAL FULL-WIDTH FOOTER */}
+      {/* ===================================== */}
 
-        <section className="relative mt-16 overflow-hidden rounded-3xl bg-[#EAE7DE] px-5 py-12 text-center md:px-8 md:py-16">
-          <span className="absolute -left-5 -top-12 font-serif text-[180px] leading-none text-[#C5A45F]/10">
-            T.
-          </span>
+      <footer
+        id="tana-details-footer"
+        style={{
+          backgroundColor: "#102E35",
+          backgroundImage: "none",
+        }}
+        className="mt-16 w-full border-t border-white/10 px-5 py-10 text-white md:px-12 lg:px-16"
+      >
+        <div className="mx-auto flex max-w-328 flex-col items-center justify-between gap-6 md:flex-row">
+          {/* LOGO */}
 
-          <div className="relative">
-            <p className="mb-3 text-[10px] font-semibold uppercase tracking-[0.25em] text-[#1D5C63]">
-              Rooted in Bahir Dar
-            </p>
+          <Link
+            to="/"
+            className="text-3xl font-bold tracking-tight text-white!"
+          >
+            TANA
+            <span className="text-[#D6BA78]">.</span>
+          </Link>
 
-            <h2 className="mx-auto max-w-2xl font-serif text-3xl leading-tight tracking-tight text-[#102E35] md:text-5xl">
-              Good things begin with the right place
-              <span className="text-[#C5A45F]">.</span>
-            </h2>
+          {/* COPYRIGHT */}
 
-            <p className="mx-auto mt-4 max-w-md text-xs leading-6 text-[#102E35]/55 md:text-sm">
-              Discover more places to live, journeys to take, and opportunities
-              waiting for you in Bahir Dar.
-            </p>
+          <p className="text-center text-sm text-white/55">
+            © {new Date().getFullYear()} TANA. Made for Bahir Dar.
+          </p>
 
-            <Link
-              to="/"
-              className="group mt-5 inline-flex items-center gap-2 rounded-full bg-[#102E35] px-5 py-3 text-xs font-medium text-white transition hover:bg-[#1D5C63]"
-            >
-              Continue discovering
-              <ArrowRight
-                size={16}
-                className="transition group-hover:translate-x-1"
-              />
-            </Link>
-          </div>
-        </section>
+          {/* BACK TO HOME */}
 
-        {/* ===================================== */}
-        {/* MINIMAL FOOTER */}
-        {/* ===================================== */}
+          <Link
+            to="/"
+            className="group flex items-center gap-2 rounded-full border border-white/20 px-5 py-2.5 text-sm font-medium text-white! transition duration-300 hover:border-[#D6BA78] hover:bg-[#D6BA78] hover:text-[#102E35]!"
+          >
+            Back to Home
+            <ArrowRight
+              size={16}
+              className="transition duration-300 group-hover:translate-x-1"
+            />
+          </Link>
+        </div>
+      </footer>
 
-        <footer className="mt-12 border-t border-[#102E35]/10 py-6">
-          <div className="flex flex-col items-center justify-between gap-4 sm:flex-row">
-            <div className="text-center sm:text-left">
-              <Link
-                to="/"
-                className="text-xl font-bold tracking-tight text-[#102E35]"
+      {/* ===================================== */}
+      {/* FULLSCREEN GALLERY */}
+      {/* ===================================== */}
+
+      <AnimatePresence>
+        {galleryOpen && (
+          <motion.div
+            initial={{ opacity: 0 }}
+            animate={{ opacity: 1 }}
+            exit={{ opacity: 0 }}
+            className="fixed inset-0 z-50 flex flex-col bg-[#102E35]/95 p-4 backdrop-blur-xl md:p-8"
+          >
+            {/* GALLERY HEADER */}
+
+            <div className="flex items-center justify-between gap-4">
+              <div>
+                <p className="text-[10px] font-semibold uppercase tracking-[0.25em] text-[#D6BA78]">
+                  TANA / Gallery
+                </p>
+
+                <h2 className="mt-1 text-sm font-medium text-white md:text-lg">
+                  {listing.title}
+                </h2>
+              </div>
+
+              <button
+                type="button"
+                onClick={() => setGalleryOpen(false)}
+                aria-label="Close gallery"
+                className="flex h-12 w-12 items-center justify-center rounded-full border border-white/20 text-white transition hover:bg-white hover:text-[#102E35]"
               >
-                TANA
-                <span className="text-[#C5A45F]">.</span>
-              </Link>
-
-              <p className="mt-1 font-serif text-xs italic text-[#8B6B31]">
-                Good things begin here.
-              </p>
+                <X size={23} />
+              </button>
             </div>
 
-            <p className="text-[11px] text-[#102E35]/40">
-              © {new Date().getFullYear()} TANA. All rights reserved.
+            {/* ACTIVE IMAGE */}
+
+            <div className="relative flex min-h-0 flex-1 items-center justify-center py-5 md:py-8">
+              {selectedImage && !imageError ? (
+                <motion.img
+                  key={selectedImage}
+                  initial={{
+                    opacity: 0,
+                    scale: 0.98,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    scale: 1,
+                  }}
+                  transition={{ duration: 0.3 }}
+                  src={selectedImage}
+                  alt={`${listing.title} photo ${safeActiveImage + 1}`}
+                  onError={() => setImageError(true)}
+                  className="max-h-full max-w-full rounded-xl object-contain"
+                />
+              ) : (
+                <div className="flex flex-col items-center gap-3 text-white/50">
+                  <ImageOff size={60} strokeWidth={1.2} />
+                  Image unavailable
+                </div>
+              )}
+
+              {/* PREVIOUS */}
+
+              {photos.length > 1 && (
+                <button
+                  type="button"
+                  onClick={previousImage}
+                  aria-label="Previous image"
+                  className="absolute left-0 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#102E35] transition hover:bg-[#D6BA78] md:left-4 md:h-14 md:w-14"
+                >
+                  <ChevronLeft size={25} />
+                </button>
+              )}
+
+              {/* NEXT */}
+
+              {photos.length > 1 && (
+                <button
+                  type="button"
+                  onClick={nextImage}
+                  aria-label="Next image"
+                  className="absolute right-0 flex h-11 w-11 items-center justify-center rounded-full bg-white text-[#102E35] transition hover:bg-[#D6BA78] md:right-4 md:h-14 md:w-14"
+                >
+                  <ChevronRight size={25} />
+                </button>
+              )}
+            </div>
+
+            {/* COUNTER */}
+
+            <p className="mb-4 text-center text-xs tracking-[0.2em] text-white/60">
+              {String(safeActiveImage + 1).padStart(2, "0")}
+
+              {" / "}
+
+              {String(photos.length).padStart(2, "0")}
             </p>
 
-            <Link
-              to="/"
-              className="group flex items-center gap-1.5 text-xs font-medium text-[#102E35]/60 transition hover:text-[#102E35]"
-            >
-              Back to Home
-              <ArrowRight
-                size={15}
-                className="transition group-hover:translate-x-1"
-              />
-            </Link>
-          </div>
-        </footer>
-      </div>
+            {/* THUMBNAILS */}
+
+            {photos.length > 1 && (
+              <div className="flex justify-center gap-2 overflow-x-auto pb-2">
+                {photos.map((photo, index) => (
+                  <button
+                    key={`${photo}-${index}`}
+                    type="button"
+                    onClick={() => selectImage(index)}
+                    aria-label={`View photo ${index + 1}`}
+                    aria-pressed={safeActiveImage === index}
+                    className={`h-14 w-20 shrink-0 overflow-hidden rounded-lg border-2 transition md:h-20 md:w-28 ${
+                      safeActiveImage === index
+                        ? "border-[#D6BA78]"
+                        : "border-transparent opacity-40 hover:opacity-100"
+                    }`}
+                  >
+                    <img
+                      src={photo}
+                      alt={`${listing.title} thumbnail ${index + 1}`}
+                      className="h-full w-full object-cover"
+                    />
+                  </button>
+                ))}
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </main>
   );
 }

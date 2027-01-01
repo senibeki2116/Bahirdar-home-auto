@@ -2,6 +2,7 @@ import express from "express";
 import cors from "cors";
 import dotenv from "dotenv";
 import connectDB from "./config/db";
+import listingRoutes from "./routes/listingRoutes";
 
 dotenv.config();
 
@@ -15,6 +16,7 @@ app.use(
 );
 
 app.use(express.json({ limit: "10mb" }));
+app.use("/api/listings", listingRoutes);
 
 app.get("/", (_req, res) => {
   res.json({

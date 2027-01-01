@@ -407,6 +407,41 @@ export default function App() {
                 md:flex lg:gap-3
               "
             >
+              {/* MY LISTINGS */}
+
+              <Link
+                to="/my-listings"
+                className="
+                  group flex shrink-0
+                  items-center gap-2
+                  rounded-full
+                  border border-white/20
+                  bg-white/5
+                  px-3 py-3
+                  text-white/85
+                  backdrop-blur-md
+                  transition-all duration-300
+                  hover:-translate-y-0.5
+                  hover:border-[#D6BA78]
+                  hover:bg-[#D6BA78]/15
+                  hover:text-[#D6BA78]
+                  active:scale-95
+                  xl:px-4
+                "
+              >
+                <Heart size={17} strokeWidth={1.8} />
+
+                <span
+                  className="
+                    whitespace-nowrap
+                    text-xs font-semibold
+                    xl:text-sm
+                  "
+                >
+                  My Listings
+                </span>
+              </Link>
+
               {/* LIST YOUR PROPERTY */}
 
               <Link
@@ -587,11 +622,7 @@ export default function App() {
                       }
                     `}
                   >
-                    <span
-                      className="
-                        flex items-center gap-3
-                      "
-                    >
+                    <span className="flex items-center gap-3">
                       <span
                         className={`
                           flex h-9 w-9
@@ -621,6 +652,44 @@ export default function App() {
                   </button>
                 );
               })}
+
+              {/* MOBILE MY LISTINGS */}
+
+              <Link
+                to="/my-listings"
+                onClick={() => setMenuOpen(false)}
+                className="
+                  group flex items-center
+                  justify-between
+                  rounded-xl
+                  border border-white/15
+                  bg-white/5
+                  px-4 py-3.5
+                  text-sm font-semibold
+                  text-white/90
+                  transition-all duration-300
+                  hover:border-[#D6BA78]
+                  hover:bg-[#D6BA78]/10
+                  hover:text-[#D6BA78]
+                "
+              >
+                <span className="flex items-center gap-3">
+                  <span
+                    className="
+                      flex h-9 w-9
+                      items-center justify-center
+                      rounded-lg
+                      bg-[#D6BA78]/15
+                      text-[#D6BA78]
+                    "
+                  >
+                    <Heart size={19} strokeWidth={1.8} />
+                  </span>
+                  My Listings
+                </span>
+
+                <ArrowUpRight size={19} />
+              </Link>
 
               {/* MOBILE LIST YOUR PROPERTY */}
 
@@ -894,8 +963,6 @@ export default function App() {
                       hover:shadow-[0_20px_50px_rgba(0,0,0,0.25)]
                     "
                   >
-                    {/* CARD NUMBER */}
-
                     <span
                       className="
                         absolute right-6 top-6
@@ -909,8 +976,6 @@ export default function App() {
                     >
                       / {service.number}
                     </span>
-
-                    {/* ICON */}
 
                     <div
                       style={{
@@ -932,8 +997,6 @@ export default function App() {
                       <Icon size={29} strokeWidth={1.7} />
                     </div>
 
-                    {/* TITLE */}
-
                     <h3
                       className="
                         mt-9 text-xl
@@ -945,8 +1008,6 @@ export default function App() {
                       {service.title}
                     </h3>
 
-                    {/* DESCRIPTION */}
-
                     <p
                       className="
                         mt-3 min-h-12
@@ -956,8 +1017,6 @@ export default function App() {
                     >
                       {service.description}
                     </p>
-
-                    {/* EXPLORE */}
 
                     <div
                       className="
@@ -1078,8 +1137,6 @@ export default function App() {
           md:py-32
         "
       >
-        {/* DECORATIVE CIRCLES */}
-
         <div
           aria-hidden="true"
           className="
